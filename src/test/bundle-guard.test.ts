@@ -28,6 +28,11 @@ describe('keep the first download small', () => {
     }
   });
 
+  it('the date picker (pop-over and calendar) is not part of the first download', () => {
+    expect(staticImport(read('components/CountdownPanel.tsx'), /DatePicker|ui\/popover|ui\/calendar/)).toBe(false);
+    expect(staticImport(read('components/DatePicker.tsx'), /ui\/calendar/)).toBe(false);
+  });
+
   it('the charting library is only imported by the lazily loaded chart', () => {
     const offenders = ['components/InsightsDialog.tsx', 'pages/Index.tsx', 'pages/Landing.tsx']
       .filter(f => staticImport(read(f), /recharts/));

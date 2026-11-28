@@ -1,7 +1,16 @@
-import { useState } from 'react';
-import { Hourglass, Plus, Trash2 } from 'lucide-react';
+import { lazy, Suspense, useState } from 'react';
+import { CalendarDays, Hourglass, Plus, Trash2 } from 'lucide-react';
 import { useStore, toDateKey } from '@/store/useStore';
 import { useProStore } from '@/store/useProStore';
+
+// The date picker (pop-over + calendar) loads in the background right after the page appears,
+// so it is not part of the first download. This look-alike fills the space until it arrives.
+const DatePicker = lazy(() => import('@/components/DatePicker'));
+const DatePickerPlaceholder = () => (
+  <span aria-hidden="true" className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-muted/50 px-2.5 py-2 text-xs text-muted-foreground">
+    <CalendarDays size={14} className="text-primary" /> Pick date
+  </span>
+);
 
 const FREE_LIMIT = 1;
 
@@ -61,12 +70,9 @@ const CountdownPanel = () => {
           placeholder="Exam, deadline…"
           className="min-w-0 flex-1 bg-muted/50 rounded-xl px-3 py-2 text-sm outline-none focus:ring-2 ring-primary/30"
         />
-        <input
-          type="date"
-          value={date}
-          onChange={e => setDate(e.target.value)}
-          className="bg-muted/50 rounded-xl px-2 py-2 text-xs outline-none focus:ring-2 ring-primary/30"
-        />
+        <Suspense fallback={<DatePickerPlaceholder />}>
+          <DatePicker value={date} onChange={setDate} ariaLabel="Countdown date" />
+        </Suspense>
         <button onClick={add} aria-label="Add countdown" className="rounded-xl bg-primary text-primary-foreground px-3">
           <Plus size={16} />
         </button>

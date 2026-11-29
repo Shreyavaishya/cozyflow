@@ -1,5 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { gardenProgress, PLANTS, type GardenChoices, type PlantId } from '@/lib/garden';
+import { useProStore } from '@/store/useProStore';
 
 export type TimerMode = 'focus' | 'shortBreak' | 'longBreak';
 export type PlantStage = 0 | 1 | 2 | 3 | 4 | 5;
@@ -63,6 +65,8 @@ export interface FocusSession { id: string; endedAt: number; seconds: number; st
 
 interface StoreState {
   focusHistory: FocusSession[];
+  gardenChoices: GardenChoices;
+  choosePlant: (plant: PlantId) => void;
   // Theme
   theme: 'light' | 'dark';
   toggleTheme: () => void;
@@ -303,7 +307,15 @@ export const useStore = create<StoreState>()(
             seconds: count ? (s.sessionDuration ?? getDuration(s.mode, s.settings)) : Math.max(0, (s.sessionDuration ?? 0) - (s.isRunning && s.startTimestamp !== null ? Math.max(0, Math.ceil((s.pausedTimeLeft ?? s.timeLeft) - (Date.now() - s.startTimestamp) / 1000)) : s.timeLeft)),
             status: count ? 'completed' as const : 'skipped' as const, task: s.tasks.find(t => t.id === s.activeTaskId)?.text ?? null }],
         } : {};
-        set({ ...log, ...(count ? sessionPatch(s, (s.sessionDuration ?? getDuration(s.mode, s.settings)) / 60) : {}),
+        const gardenChoices = { ...s.gardenChoices };
+        if (count && log.focusHistory) {
+          const before = gardenProgress(s.focusHistory);
+          const after = gardenProgress(log.focusHistory);
+          for (let slot = before.mature; slot < after.mature + (after.progress > 0 ? 1 : 0); slot++) {
+            if (!gardenChoices[slot]) gardenChoices[slot] = { plant: 'monstera', chosenAt: Date.now() };
+          }
+        }
+        set({ gardenChoices, ...log, ...(count ? sessionPatch(s, (s.sessionDuration ?? getDuration(s.mode, s.settings)) / 60) : {}),
           sessionsCompleted: completed, plantStage: count ? Math.min(5, s.plantStage + 1) as PlantStage : s.plantStage,
           mode: next, timeLeft: duration, isRunning: auto, startTimestamp: auto ? Date.now() : null,
           pausedTimeLeft: auto ? duration : null, recoveryPending: false, sessionDuration: auto ? duration : null });
@@ -337,6 +349,14 @@ export const useStore = create<StoreState>()(
 
       // Stats
       focusHistory: [],
+      gardenChoices: {},
+      choosePlant: (plant) => set(s => {
+        const { mature, progress } = gardenProgress(s.focusHistory);
+        const variety = PLANTS.find(p => p.id === plant);
+        if (!variety || (variety.pro && !useProStore.getState().isPro) ||
+          progress > 0 || s.gardenChoices[mature]) return s;
+        return { gardenChoices: { ...s.gardenChoices, [mature]: { plant, chosenAt: Date.now() } } };
+      }),
       stats: { totalSessions: 0, totalMinutes: 0, dailyHistory: [] },
       recordSession: (minutes) => set(s => sessionPatch(s, minutes)),
 
@@ -441,6 +461,7 @@ export const useStore = create<StoreState>()(
         settings: state.settings,
         stats: state.stats,
         focusHistory: state.focusHistory,
+        gardenChoices: state.gardenChoices,
         notes: state.notes,
         deletedNoteIds: state.deletedNoteIds,
         tasks: state.tasks,

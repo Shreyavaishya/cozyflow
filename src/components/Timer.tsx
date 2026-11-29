@@ -1,7 +1,7 @@
-import { useEffect, useCallback } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useEffect, useCallback, useState } from 'react';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Play, Pause, RotateCcw, SkipForward } from 'lucide-react';
-import { useStore, TimerMode } from '@/store/useStore';
+import { useStore, TimerMode, getGoalProgress } from '@/store/useStore';
 import ProgressRing from './ProgressRing';
 import { playChime } from '@/lib/chime';
 import DurationEditor from './DurationEditor';
@@ -23,10 +23,19 @@ const Timer = () => {
     mode, setMode, isRunning, timeLeft, setTimeLeft, sessionsCompleted,
     resetTimer, settings, startTimer, pauseTimer, finishTimer, recoveryPending, sessionDuration,
   } = useStore();
+  const reduced = useReducedMotion();
+  const [celebration, setCelebration] = useState('');
+  useEffect(() => { if (!celebration) return; const id = setTimeout(() => setCelebration(''), 4500); return () => clearTimeout(id); }, [celebration]);
   const totalDuration = sessionDuration ?? settings[mode === 'focus' ? 'focusDuration' : mode === 'shortBreak' ? 'shortBreakDuration' : 'longBreakDuration'] * 60;
   const completeSession = useCallback((counted = true) => {
     const before = useStore.getState();
     if (!finishTimer(counted)) return;
+    if (counted && before.mode === 'focus') {
+      const after = useStore.getState();
+      const goal = before.settings.dailyGoalMinutes;
+      const reached = !getGoalProgress(before.stats.dailyHistory, goal).reached && getGoalProgress(after.stats.dailyHistory, goal).reached;
+      setCelebration(reached ? 'Daily focus goal reached!' : 'Focus session complete. Great work!');
+    }
     if (counted && !before.recoveryPending && before.settings.soundEnabled) playChime(before.settings.chime ?? 'bell');
     if (counted && !before.recoveryPending && before.settings.notificationsEnabled && 'Notification' in window && Notification.permission === 'granted') {
       try { new Notification('🍅 Cozy Flow', { body: before.mode === 'focus' ? 'Great work! Time for a break.' : 'Break is over. Ready to focus?' }); } catch { /* notification unavailable */ }
@@ -68,11 +77,14 @@ const Timer = () => {
   return (
     <motion.div
       className="timer-stack flex flex-col items-center gap-5 w-full"
-      initial={{ opacity: 0, y: 20 }}
+      initial={reduced ? false : { opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6, ease: 'easeOut' }}
     >
 
+      <div className="fixed top-4 left-1/2 -translate-x-1/2 z-40 pointer-events-none" role="status" aria-live="polite">
+        <AnimatePresence>{celebration && <motion.div initial={reduced ? false : { opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="glass-panel rounded-xl px-4 py-3 text-sm text-primary shadow-lg">🌱 {celebration}</motion.div>}</AnimatePresence>
+      </div>
       {/* Mode selector */}
       <div className="flex gap-2 glass-panel rounded-2xl p-1.5">
         {(['focus', 'shortBreak', 'longBreak'] as TimerMode[]).map((m) => (
@@ -152,7 +164,7 @@ const Timer = () => {
           whileHover={{ scale: 1.06 }}
           whileTap={{ scale: 0.94 }}
         >
-          {isRunning ? <Pause size={28} /> : <Play size={28} className="ml-0.5" />}
+          <AnimatePresence mode="wait" initial={false}><motion.span className="block" key={String(isRunning)} initial={reduced ? false : { opacity: 0, scale: .85 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : .12 }}>{isRunning ? <Pause size={28} /> : <Play size={28} className="ml-0.5" />}</motion.span></AnimatePresence>
         </motion.button>
 
         <motion.button

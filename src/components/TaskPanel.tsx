@@ -31,8 +31,8 @@ const TaskPanel = () => {
         <motion.button
           onClick={handleAdd}
           className="p-2 rounded-xl bg-primary text-primary-foreground"
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
+          whileHover={reduced ? undefined : { scale: 1.05 }}
+          whileTap={reduced ? undefined : { scale: 0.95 }}
         >
           <Plus size={16} />
         </motion.button>
@@ -42,7 +42,7 @@ const TaskPanel = () => {
           {tasks.map(task => (
             <motion.div
               key={task.id}
-              layout
+              layout={!reduced}
               initial={{ opacity: 0, x: reduced ? 0 : -10 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: reduced ? 0 : 10 }}
@@ -61,14 +61,15 @@ const TaskPanel = () => {
                 <button
                   onClick={() => setActiveTask(task.id)}
                   title="Focus on this task"
-                  className={`transition-opacity ${activeTaskId === task.id ? 'text-primary opacity-100' : 'opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-primary'}`}
+                  className={`transition-opacity ${activeTaskId === task.id ? 'text-primary opacity-100' : 'opacity-100 sm:opacity-0 group-hover:opacity-100 focus-visible:opacity-100 text-muted-foreground hover:text-primary'}`}
                 >
                   <Target size={14} />
                 </button>
               )}
               <button
+                aria-label="Delete task"
                 onClick={() => deleteTask(task.id)}
-                className="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-destructive transition-opacity"
+                className="opacity-100 sm:opacity-0 group-hover:opacity-100 focus-visible:opacity-100 text-muted-foreground hover:text-destructive transition-opacity"
               >
                 <Trash2 size={14} />
               </button>

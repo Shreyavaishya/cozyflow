@@ -341,3 +341,13 @@ html[data-palette="lavender"][data-accent] {
   .focus-space .timer-stack, .focus-space .focus-center { gap: 8px; }
   .focus-space .timer-face { width: clamp(150px, 30dvh, 220px); }
 }
+
+.settings-polish { background: hsl(var(--background) / .98); scrollbar-width: thin; scrollbar-color: hsl(var(--muted-foreground) / .45) transparent; }
+@media (prefers-reduced-motion: no-preference) {
+  .plant-sway { transform-origin: bottom center; }
+  .plant-sway:hover { animation: cozy-sway 1.2s ease-in-out; }
+  @keyframes cozy-sway { 0%,100% { rotate: 0deg; } 30% { rotate: -5deg; } 70% { rotate: 5deg; } }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-state=open], [data-state=closed] { animation-duration: 0.01ms !important; }
+}

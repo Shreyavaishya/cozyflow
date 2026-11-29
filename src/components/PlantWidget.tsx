@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { useStore, PlantStage } from '@/store/useStore';
 
 const stages: Record<PlantStage, { emoji: string; label: string }> = {
@@ -11,20 +11,21 @@ const stages: Record<PlantStage, { emoji: string; label: string }> = {
 };
 
 const PlantWidget = () => {
+  const reduced = useReducedMotion();
   const plantStage = useStore(s => s.plantStage);
   const { emoji, label } = stages[plantStage];
 
   return (
     <motion.div
       className="flex flex-col items-center gap-1"
-      initial={{ opacity: 0, scale: 0.8 }}
+      initial={reduced ? false : { opacity: 0, scale: 0.8 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ delay: 0.4 }}
     >
       <motion.span
         key={plantStage}
-        className="text-4xl"
-        initial={{ scale: 0.5, rotate: -10 }}
+        className="text-4xl plant-sway"
+        initial={reduced ? false : { scale: 0.5, rotate: -10 }}
         animate={{ scale: 1, rotate: 0 }}
         transition={{ type: 'spring', damping: 10, stiffness: 200 }}
       >

@@ -16,6 +16,7 @@ import InsightsDialog from '@/components/InsightsDialog';
 import UpgradeDialog from '@/components/UpgradeDialog';
 import { useProStore } from '@/store/useProStore';
 import { Crown } from 'lucide-react';
+import { useThemePreview } from '@/hooks/useAppearance';
 import { useCloudSync } from '@/hooks/useCloudSync';
 import SponsorCard from '@/components/SponsorCard';
 import CountdownPanel from '@/components/CountdownPanel';
@@ -28,6 +29,16 @@ const Index = () => {
   const activeTask = useStore(s => s.tasks.find(t => t.id === s.activeTaskId));
   const [settingsOpen, setSettingsOpen] = useState(false);
   const cloud = useCloudSync();
+  const preview = useThemePreview(s => s.palette);
+  const until = useThemePreview(s => s.until);
+  const stopPreview = useThemePreview(s => s.stop);
+  const [previewSeconds, setPreviewSeconds] = useState(30);
+  useEffect(() => { stopPreview(); }, [cloud.session?.user.id, cloud.authReady, stopPreview]);
+  useEffect(() => {
+    if (!preview) return;
+    const tick = () => { const left = Math.max(0, Math.ceil((until - Date.now()) / 1000)); setPreviewSeconds(left); if (!left) stopPreview(); };
+    tick(); const id = setInterval(tick, 250); return () => clearInterval(id);
+  }, [preview, until, stopPreview]);
   const { isPro, openUpgrade, load: loadPro } = useProStore();
   // Landing page "Get Pro" button links to /app?upgrade=1
   useEffect(() => {
@@ -58,6 +69,11 @@ const Index = () => {
   return (
     <div key={cloud.session?.user.id ?? "guest"} className={`relative min-h-screen flex flex-col overflow-hidden ${focusModeActive ? "focus-space" : ""}`}>
       <SceneBackground />
+      {preview && <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 glass-panel rounded-xl p-3 flex flex-wrap items-center justify-center gap-3 text-xs shadow-lg" role="status">
+        <span>Pro theme preview · {previewSeconds}s</span>
+        <button className="underline" onClick={stopPreview}>End preview</button>
+        <button className="bg-primary text-primary-foreground rounded-lg px-3 py-2" onClick={() => { stopPreview(); openUpgrade(); }}>Unlock Pro</button>
+      </div>}
       <CustomCursor />
 
       <AnimatePresence>

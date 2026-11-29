@@ -1,10 +1,10 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Switch } from '@/components/ui/switch';
-import { Lock } from 'lucide-react';
+import { Lock, Check, Eye } from 'lucide-react';
 import { SCENES } from '@/lib/scenes';
 import { CHIMES, playChime } from '@/lib/chime';
 import { useProStore } from '@/store/useProStore';
-import { PRO_ACCENTS } from '@/hooks/useAppearance';
+import { PRO_ACCENTS, useThemePreview } from '@/hooks/useAppearance';
 import type { AccentId, FontStyle, PaletteId } from '@/store/useStore';
 import { Slider } from '@/components/ui/slider';
 import { useStore } from '@/store/useStore';
@@ -62,26 +62,27 @@ const SettingsModal = ({ open, onOpenChange }: Props) => {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="glass-panel rounded-2xl max-w-md max-h-[88vh] overflow-y-auto">
+      <DialogContent className="glass-panel rounded-2xl max-w-lg max-h-[88dvh] w-[calc(100%-2rem)] overflow-y-auto settings-polish">
         <DialogHeader>
           <DialogTitle className="font-serif text-xl">Settings</DialogTitle>
         </DialogHeader>
         <div className="space-y-5 py-2">
           <section className="space-y-2">
             <p className="text-sm font-medium">Color themes</p>
-            <p className="text-xs text-muted-foreground">Choose a palette. Original follows the light/dark toggle.</p>
+            <p className="text-xs text-muted-foreground">Choose your palette. Preview Pro themes for 30 seconds. Original follows light/dark.</p>
             <div className="grid grid-cols-2 gap-2">
               {PALETTES.map(p => {
                 const locked = !!p.pro && !isPro;
                 const active = !locked && (settings.palette ?? 'default') === p.id;
-                return <button key={p.id} aria-pressed={active} onClick={() => locked ? (onOpenChange(false), openUpgrade()) : updateSettings({ palette: p.id })} className={`rounded-xl border p-2 text-left transition-colors hover:bg-muted/50 ${active ? 'ring-2 ring-primary' : ''}`}>
+                return <div key={p.id} className="rounded-xl border bg-background/60 p-2 space-y-2"><button aria-pressed={active} onClick={() => locked ? (onOpenChange(false), openUpgrade()) : (useThemePreview.getState().stop(), updateSettings({ palette: p.id }))} className={`w-full rounded-lg p-2 text-left transition-colors hover:bg-muted/50 ${active ? 'ring-2 ring-primary' : ''}`}>
                   <span className="flex gap-1 mb-2">{p.colors.map(c => <span key={c} className="h-5 flex-1 rounded-md border" style={{ background: c }} />)}</span>
-                  <span className="flex items-center gap-1 text-xs">{locked && <Lock size={12} />}{p.label}</span>
+                  <span className="flex items-center gap-1 text-xs">{locked && <Lock size={12} />}{p.label}{active && <Check size={14} className="ml-auto text-primary" />}</span>
                   <span className="text-[10px] text-muted-foreground">{p.pro ? 'Pro' : 'Free'}</span>
-                </button>;
+                </button>{locked && <button className="flex items-center gap-1 text-xs text-primary hover:underline px-2 pb-1" onClick={() => { if (p.id === 'mocha' || p.id === 'rose' || p.id === 'lavender') { useThemePreview.getState().start(p.id); onOpenChange(false); } }}><Eye size={13} /> Preview 30s</button>}</div>;
               })}
             </div>
           </section>
+          <h3 className="border-t pt-4 text-sm font-semibold">Timer preferences</h3>
           {durations.map(({ key, label, min, max }) => (
             <div key={key} className="space-y-2">
               <div className="flex justify-between text-sm">

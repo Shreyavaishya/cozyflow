@@ -44,8 +44,8 @@ const DurationEditor = () => {
           disabled={running}
           aria-pressed={current === p}
           onClick={() => set(p)}
-          className={`px-3 py-2 rounded-xl text-sm transition-colors ${
-            current === p ? 'bg-primary text-primary-foreground' : 'bg-muted/60 text-muted-foreground hover:text-foreground'
+          className={`px-3 py-2 rounded-xl text-sm transition-colors disabled:opacity-60 ${
+            current === p ? 'bg-primary text-primary-foreground' : 'bg-muted/60 text-foreground hover:bg-muted'
           }`}
         >
           {p}m

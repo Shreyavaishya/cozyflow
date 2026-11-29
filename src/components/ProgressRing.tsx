@@ -12,7 +12,7 @@ const ProgressRing = ({ progress, size = 280, strokeWidth = 6 }: Props) => {
   const offset = circumference * (1 - progress);
 
   return (
-    <svg width={size} height={size} className="absolute inset-0 -rotate-90">
+    <svg viewBox={`0 0 ${size} ${size}`} className="absolute inset-0 w-full h-full -rotate-90">
       <circle
         cx={size / 2}
         cy={size / 2}
@@ -30,6 +30,7 @@ const ProgressRing = ({ progress, size = 280, strokeWidth = 6 }: Props) => {
         stroke="hsl(var(--primary))"
         strokeWidth={strokeWidth}
         strokeLinecap="round"
+        opacity={progress > 0 ? 1 : 0}
         strokeDasharray={circumference}
         strokeDashoffset={offset}
         initial={false}

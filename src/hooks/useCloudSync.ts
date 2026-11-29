@@ -51,7 +51,7 @@ export const useCloudSync = () => {
       const merged = mergeRemote(pickSyncable(useStore.getState()), data?.data ?? null);
       const before = useStore.getState();
       useStore.setState(merged);
-      if (!before.isRunning && before.pausedTimeLeft === null) before.resetTimer();
+      if (!before.isRunning && !before.recoveryPending && before.pausedTimeLeft === null) before.resetTimer();
       document.documentElement.classList.toggle('dark', merged.theme === 'dark');
       ready.current = true;
       await push();

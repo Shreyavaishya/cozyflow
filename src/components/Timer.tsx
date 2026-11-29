@@ -20,72 +20,31 @@ const modeColors: Record<TimerMode, string> = {
 
 const Timer = () => {
   const {
-    mode, setMode, isRunning, setIsRunning,
-    timeLeft, setTimeLeft, startTimestamp, setStartTimestamp,
-    pausedTimeLeft, setPausedTimeLeft, sessionsCompleted,
-    incrementSession, resetTimer, settings, recordSession, growPlant,
+    mode, setMode, isRunning, timeLeft, setTimeLeft, sessionsCompleted,
+    resetTimer, settings, startTimer, pauseTimer, finishTimer, recoveryPending, sessionDuration,
   } = useStore();
-
-  const totalDuration = settings[mode === 'focus' ? 'focusDuration' : mode === 'shortBreak' ? 'shortBreakDuration' : 'longBreakDuration'] * 60;
-
-  const completeSession = useCallback((counted: boolean = true) => {
-    setIsRunning(false);
-    setStartTimestamp(null);
-    setPausedTimeLeft(null);
-
-    if (counted && settings.soundEnabled) {
-      playChime(settings.chime ?? 'bell');
+  const totalDuration = sessionDuration ?? settings[mode === 'focus' ? 'focusDuration' : mode === 'shortBreak' ? 'shortBreakDuration' : 'longBreakDuration'] * 60;
+  const completeSession = useCallback((counted = true) => {
+    const before = useStore.getState();
+    if (!finishTimer(counted)) return;
+    if (counted && !before.recoveryPending && before.settings.soundEnabled) playChime(before.settings.chime ?? 'bell');
+    if (counted && !before.recoveryPending && before.settings.notificationsEnabled && 'Notification' in window && Notification.permission === 'granted') {
+      try { new Notification('🍅 Cozy Flow', { body: before.mode === 'focus' ? 'Great work! Time for a break.' : 'Break is over. Ready to focus?' }); } catch { /* notification unavailable */ }
     }
-
-    if (counted && settings.notificationsEnabled && 'Notification' in window && Notification.permission === 'granted') {
-      new Notification('🍅 Cozy Flow', {
-        body: mode === 'focus' ? 'Great work! Time for a break.' : 'Break is over. Ready to focus?',
-      });
-    }
-
-    if (mode === 'focus') {
-      if (counted) {
-        incrementSession();
-        recordSession(settings.focusDuration);
-        growPlant();
-      }
-      const next: TimerMode = counted && (sessionsCompleted + 1) % 4 === 0 ? 'longBreak' : 'shortBreak';
-      setMode(next);
-      if (counted && settings.autoStartBreaks) {
-        setTimeout(() => {
-          setStartTimestamp(Date.now());
-          setIsRunning(true);
-        }, 500);
-      }
-    } else {
-      setMode('focus');
-      if (counted && settings.autoStartSessions) {
-        setTimeout(() => {
-          setStartTimestamp(Date.now());
-          setIsRunning(true);
-        }, 500);
-      }
-    }
-  }, [mode, settings, sessionsCompleted, incrementSession, recordSession, growPlant, setMode, setIsRunning, setStartTimestamp, setPausedTimeLeft]);
-
+  }, [finishTimer]);
   useEffect(() => {
     if (!isRunning) return;
-
     const tick = () => {
-      if (!startTimestamp) return;
-      const base = pausedTimeLeft ?? totalDuration;
-      const elapsed = (Date.now() - startTimestamp) / 1000;
-      const remaining = Math.max(0, base - elapsed);
-      setTimeLeft(Math.ceil(remaining));
-      if (remaining <= 0) {
-        completeSession(true);
-      }
+      const s = useStore.getState();
+      if (!s.isRunning || s.startTimestamp === null) return;
+      const remaining = Math.max(0, Math.ceil((s.pausedTimeLeft ?? s.timeLeft) - (Date.now() - s.startTimestamp) / 1000));
+      if (remaining === 0) completeSession(true);
+      else if (remaining !== s.timeLeft) setTimeLeft(remaining);
     };
-
     const id = setInterval(tick, 200);
     tick();
     return () => clearInterval(id);
-  }, [isRunning, startTimestamp, pausedTimeLeft, totalDuration, setTimeLeft, completeSession]);
+  }, [isRunning, completeSession, setTimeLeft]);
 
   // Show countdown in the browser tab so the app works from a background tab
   useEffect(() => {
@@ -99,26 +58,16 @@ const Timer = () => {
     if (settings.notificationsEnabled && 'Notification' in window && Notification.permission === 'default') {
       Notification.requestPermission();
     }
-    setStartTimestamp(Date.now());
-    if (!isRunning && timeLeft < totalDuration) {
-      setPausedTimeLeft(timeLeft);
-    }
-    setIsRunning(true);
-  };
-
-  const handlePause = () => {
-    setPausedTimeLeft(timeLeft);
-    setStartTimestamp(null);
-    setIsRunning(false);
+    startTimer();
   };
 
   const minutes = Math.floor(timeLeft / 60);
   const seconds = timeLeft % 60;
-  const progress = 1 - timeLeft / totalDuration;
+  const progress = Math.max(0, Math.min(1, 1 - timeLeft / totalDuration));
 
   return (
     <motion.div
-      className="flex flex-col items-center gap-5"
+      className="timer-stack flex flex-col items-center gap-5 w-full"
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6, ease: 'easeOut' }}
@@ -129,6 +78,7 @@ const Timer = () => {
         {(['focus', 'shortBreak', 'longBreak'] as TimerMode[]).map((m) => (
           <motion.button
             key={m}
+            disabled={recoveryPending}
             onClick={() => setMode(m)}
             className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
               mode === m ? 'bg-primary text-primary-foreground shadow-md' : 'text-muted-foreground hover:text-foreground'
@@ -142,7 +92,7 @@ const Timer = () => {
       </div>
 
       {/* Timer display */}
-      <div className="relative flex items-center justify-center" style={{ width: 280, height: 280 }}>
+      <div className="timer-face relative flex items-center justify-center">
         <div className={`absolute inset-0 rounded-full timer-glow ${isRunning ? "timer-breathe" : ""}`} />
         <ProgressRing progress={progress} />
         <div className="flex flex-col items-center z-10">
@@ -175,10 +125,16 @@ const Timer = () => {
         ))}
       </div>
 
-      <DurationEditor />
+      {recoveryPending ? <div role="alert" className="glass-panel rounded-xl p-3 text-center max-w-sm space-y-2">
+        <p className="text-sm">Your {modeLabels[mode].toLowerCase()} timer ended while you were away. Did you finish?</p>
+        <div className="flex justify-center gap-2">
+          <button className="bg-primary text-primary-foreground rounded-lg px-3 py-2 text-sm" onClick={() => completeSession(true)}>Yes, completed</button>
+          <button className="glass-panel rounded-lg px-3 py-2 text-sm" onClick={() => completeSession(false)}>Discard</button>
+        </div>
+      </div> : <DurationEditor />}
 
       {/* Controls */}
-      <div className="flex gap-3 items-center">
+      {!recoveryPending && <div className="flex gap-3 items-center">
         <motion.button
           aria-label="Reset timer"
           onClick={resetTimer}
@@ -191,7 +147,7 @@ const Timer = () => {
 
         <motion.button
           aria-label={isRunning ? "Pause timer" : "Start timer"}
-          onClick={isRunning ? handlePause : handleStart}
+          onClick={isRunning ? pauseTimer : handleStart}
           className="p-5 rounded-2xl bg-primary text-primary-foreground shadow-lg"
           whileHover={{ scale: 1.06 }}
           whileTap={{ scale: 0.94 }}
@@ -208,7 +164,7 @@ const Timer = () => {
         >
           <SkipForward size={20} />
         </motion.button>
-      </div>
+      </div>}
     </motion.div>
   );
 };

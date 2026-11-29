@@ -323,3 +323,21 @@ html[data-palette="lavender"][data-accent] {
 @media (prefers-reduced-motion: no-preference) {
   body, .glass-panel { transition: background-color 240ms ease, border-color 240ms ease, color 240ms ease; }
 }
+
+
+/* Compact focus space, with scrolling still available on short/mobile screens. */
+.timer-face { width: min(280px, 80vw); aspect-ratio: 1; }
+.focus-space { min-height: 100dvh; }
+.focus-space .focus-center { gap: 12px; }
+.focus-space .timer-stack { gap: 12px; }
+.focus-space .timer-face { width: clamp(160px, 34dvh, 280px); max-width: 80vw; }
+.focus-space .timer-digits { font-size: clamp(2.5rem, 7dvh, 3.75rem); }
+.focus-space .focus-main { padding-block: 8px; }
+:root { scrollbar-width: thin; scrollbar-color: hsl(var(--muted-foreground) / .45) transparent; }
+*::-webkit-scrollbar { width: 8px; height: 8px; }
+*::-webkit-scrollbar-thumb { background: hsl(var(--muted-foreground) / .45); border-radius: 8px; }
+*::-webkit-scrollbar-track { background: transparent; }
+@media (max-height: 650px) {
+  .focus-space .timer-stack, .focus-space .focus-center { gap: 8px; }
+  .focus-space .timer-face { width: clamp(150px, 30dvh, 220px); }
+}

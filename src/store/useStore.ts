@@ -75,6 +75,11 @@ interface StoreState {
   sessionsCompleted: number;
   incrementSession: () => void;
   resetTimer: () => void;
+  recoveryPending: boolean;
+  sessionDuration: number | null;
+  startTimer: () => void;
+  pauseTimer: () => void;
+  finishTimer: (counted: boolean) => boolean;
 
   // Settings
   settings: Settings;
@@ -210,6 +215,25 @@ interface LegacyPersisted {
   [key: string]: unknown;
 }
 
+const sessionPatch = (s: StoreState, minutes: number) => {
+        const today = getToday();
+        const exists = s.stats.dailyHistory.some(h => h.date === today);
+        const history = exists
+          ? s.stats.dailyHistory.map(h => h.date === today ? { ...h, count: h.count + 1, minutes: h.minutes + minutes } : h)
+          : [...s.stats.dailyHistory, { date: today, count: 1, minutes }];
+        const tasks = s.activeTaskId
+          ? s.tasks.map(t => t.id === s.activeTaskId ? { ...t, pomodoros: (t.pomodoros ?? 0) + 1 } : t)
+          : s.tasks;
+        return {
+          tasks,
+          stats: {
+            totalSessions: s.stats.totalSessions + 1,
+            totalMinutes: s.stats.totalMinutes + minutes,
+            dailyHistory: history.slice(-365),
+          },
+        };
+};
+
 export const useStore = create<StoreState>()(
   persist(
     (set, get) => ({
@@ -225,7 +249,7 @@ export const useStore = create<StoreState>()(
       mode: 'focus',
       setMode: (mode) => {
         const duration = getDuration(mode, get().settings);
-        set({ mode, timeLeft: duration, isRunning: false, startTimestamp: null, pausedTimeLeft: null });
+        set({ mode, timeLeft: duration, isRunning: false, startTimestamp: null, pausedTimeLeft: null, recoveryPending: false, sessionDuration: null });
       },
       isRunning: false,
       setIsRunning: (v) => set({ isRunning: v }),
@@ -239,7 +263,34 @@ export const useStore = create<StoreState>()(
       incrementSession: () => set(s => ({ sessionsCompleted: s.sessionsCompleted + 1 })),
       resetTimer: () => {
         const { mode, settings } = get();
-        set({ timeLeft: getDuration(mode, settings), isRunning: false, startTimestamp: null, pausedTimeLeft: null });
+        set({ timeLeft: getDuration(mode, settings), isRunning: false, startTimestamp: null, pausedTimeLeft: null, recoveryPending: false, sessionDuration: null });
+      },
+
+      recoveryPending: false,
+      sessionDuration: null,
+      startTimer: () => set(s => s.isRunning || s.recoveryPending ? s : ({
+        isRunning: true, startTimestamp: Date.now(), pausedTimeLeft: s.timeLeft, sessionDuration: s.sessionDuration ?? getDuration(s.mode, s.settings),
+      })),
+      pauseTimer: () => set(s => {
+        if (!s.isRunning || s.startTimestamp === null) return s;
+        const remaining = Math.max(0, Math.ceil((s.pausedTimeLeft ?? s.timeLeft) - (Date.now() - s.startTimestamp) / 1000));
+        return remaining === 0 ? { isRunning: false, startTimestamp: null, timeLeft: 0, recoveryPending: true } :
+          { isRunning: false, startTimestamp: null, timeLeft: remaining, pausedTimeLeft: remaining };
+      }),
+      finishTimer: (counted) => {
+        const s = get();
+        if (counted && !s.recoveryPending && (!s.isRunning || s.startTimestamp === null ||
+          Date.now() < s.startTimestamp + (s.pausedTimeLeft ?? s.timeLeft) * 1000)) return false;
+        const count = counted && s.mode === 'focus';
+        const completed = s.sessionsCompleted + (count ? 1 : 0);
+        const next: TimerMode = s.mode !== 'focus' ? 'focus' : count && completed % 4 === 0 ? 'longBreak' : 'shortBreak';
+        const duration = getDuration(next, s.settings);
+        const auto = counted && !s.recoveryPending && (s.mode === 'focus' ? s.settings.autoStartBreaks : s.settings.autoStartSessions);
+        set({ ...(count ? sessionPatch(s, (s.sessionDuration ?? getDuration(s.mode, s.settings)) / 60) : {}),
+          sessionsCompleted: completed, plantStage: count ? Math.min(5, s.plantStage + 1) as PlantStage : s.plantStage,
+          mode: next, timeLeft: duration, isRunning: auto, startTimestamp: auto ? Date.now() : null,
+          pausedTimeLeft: auto ? duration : null, recoveryPending: false, sessionDuration: auto ? duration : null });
+        return true;
       },
 
       // Settings
@@ -262,30 +313,13 @@ export const useStore = create<StoreState>()(
       updateSettings: (s) => set(state => {
         const newSettings = { ...state.settings, ...s };
         const durationChanged = getDuration(state.mode, state.settings) !== getDuration(state.mode, newSettings);
-        const newTimeLeft = state.isRunning || !durationChanged ? state.timeLeft : getDuration(state.mode, newSettings);
-        return { settings: newSettings, timeLeft: newTimeLeft };
+        const newTimeLeft = state.isRunning || state.recoveryPending || !durationChanged ? state.timeLeft : getDuration(state.mode, newSettings);
+        return { settings: newSettings, timeLeft: newTimeLeft, ...(!state.isRunning && durationChanged && !state.recoveryPending ? { pausedTimeLeft: null, sessionDuration: null } : {}) };
       }),
 
       // Stats
       stats: { totalSessions: 0, totalMinutes: 0, dailyHistory: [] },
-      recordSession: (minutes) => set(s => {
-        const today = getToday();
-        const exists = s.stats.dailyHistory.some(h => h.date === today);
-        const history = exists
-          ? s.stats.dailyHistory.map(h => h.date === today ? { ...h, count: h.count + 1, minutes: h.minutes + minutes } : h)
-          : [...s.stats.dailyHistory, { date: today, count: 1, minutes }];
-        const tasks = s.activeTaskId
-          ? s.tasks.map(t => t.id === s.activeTaskId ? { ...t, pomodoros: (t.pomodoros ?? 0) + 1 } : t)
-          : s.tasks;
-        return {
-          tasks,
-          stats: {
-            totalSessions: s.stats.totalSessions + 1,
-            totalMinutes: s.stats.totalMinutes + minutes,
-            dailyHistory: history.slice(-365),
-          },
-        };
-      }),
+      recordSession: (minutes) => set(s => sessionPatch(s, minutes)),
 
       // Tasks
       tasks: [],
@@ -359,7 +393,25 @@ export const useStore = create<StoreState>()(
         }
         return persisted as unknown as StoreState;
       },
+      merge: (persisted, current) => {
+        const saved = persisted as Partial<StoreState> | undefined;
+        const state = { ...current, ...saved, settings: { ...current.settings, ...saved?.settings } };
+        if (saved?.isRunning && typeof saved.startTimestamp === 'number' && typeof saved.pausedTimeLeft === 'number') {
+          const remaining = Math.max(0, Math.ceil(saved.pausedTimeLeft - (Date.now() - saved.startTimestamp) / 1000));
+          return { ...state, timeLeft: remaining, isRunning: remaining > 0, recoveryPending: remaining === 0,
+            startTimestamp: remaining > 0 ? saved.startTimestamp : null };
+        }
+        return { ...state, isRunning: false, startTimestamp: null,
+          timeLeft: saved?.timeLeft ?? getDuration(state.mode, state.settings) };
+      },
       partialize: (state) => ({
+        mode: state.mode,
+        isRunning: state.isRunning,
+        timeLeft: state.timeLeft,
+        startTimestamp: state.startTimestamp,
+        pausedTimeLeft: state.pausedTimeLeft,
+        recoveryPending: state.recoveryPending,
+        sessionDuration: state.sessionDuration,
         theme: state.theme,
         settings: state.settings,
         stats: state.stats,

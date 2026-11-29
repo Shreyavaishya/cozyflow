@@ -53,7 +53,7 @@ const Index = () => {
   }, [focusModeActive, setFocusMode]);
 
   return (
-    <div className="relative min-h-screen flex flex-col overflow-hidden">
+    <div className={`relative min-h-screen flex flex-col overflow-hidden ${focusModeActive ? "focus-space" : ""}`}>
       <SceneBackground />
       <CustomCursor />
 
@@ -116,7 +116,7 @@ const Index = () => {
         <span className="font-serif text-sm text-muted-foreground">Cozy Flow / Focus space</span>
         <button onClick={() => setFocusMode(false)} className="glass-panel rounded-xl px-3 py-2 flex items-center gap-2 text-sm"><Minimize size={16} /> Exit focus</button>
       </header>}
-      <main className="flex-1 flex items-center justify-center z-10 px-4 py-4">
+      <main className="focus-main flex-1 flex items-center justify-center z-10 px-4 py-4">
         <div className="flex flex-col lg:flex-row items-center lg:items-start gap-8 max-w-5xl w-full">
           {/* Side panels — left */}
           <AnimatePresence>
@@ -135,14 +135,13 @@ const Index = () => {
           </AnimatePresence>
 
           {/* Center — Timer + Plant */}
-          <div className="flex flex-col items-center gap-6 flex-1">
+          <div className="focus-center flex flex-col items-center gap-6 flex-1 min-w-0 w-full">
             {focusModeActive && <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="text-center space-y-1">
               <h2 className="text-2xl font-serif">One thing at a time.</h2>
               <p className="text-sm text-muted-foreground">{activeTask ? `Working on: ${activeTask.text}` : "Make a little progress today."}</p>
             </motion.div>}
             <Timer />
-            <PlantWidget />
-            <SponsorCard />
+            {!focusModeActive && <><PlantWidget /><SponsorCard /></>}
 
 
           </div>

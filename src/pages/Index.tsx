@@ -25,6 +25,7 @@ import InstallButton from '@/components/InstallButton';
 
 const Index = () => {
   const { theme, toggleTheme, focusModeActive, setFocusMode } = useStore();
+  const activeTask = useStore(s => s.tasks.find(t => t.id === s.activeTaskId));
   const [settingsOpen, setSettingsOpen] = useState(false);
   const cloud = useCloudSync();
   const { isPro, openUpgrade, load: loadPro } = useProStore();
@@ -111,7 +112,11 @@ const Index = () => {
         )}
       </AnimatePresence>
 
-      <main className="flex-1 flex items-center justify-center z-10 px-4">
+      {focusModeActive && <header className="flex items-center justify-between px-5 py-3 z-10">
+        <span className="font-serif text-sm text-muted-foreground">Cozy Flow / Focus space</span>
+        <button onClick={() => setFocusMode(false)} className="glass-panel rounded-xl px-3 py-2 flex items-center gap-2 text-sm"><Minimize size={16} /> Exit focus</button>
+      </header>}
+      <main className="flex-1 flex items-center justify-center z-10 px-4 py-4">
         <div className="flex flex-col lg:flex-row items-center lg:items-start gap-8 max-w-5xl w-full">
           {/* Side panels — left */}
           <AnimatePresence>
@@ -131,22 +136,15 @@ const Index = () => {
 
           {/* Center — Timer + Plant */}
           <div className="flex flex-col items-center gap-6 flex-1">
+            {focusModeActive && <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="text-center space-y-1">
+              <h2 className="text-2xl font-serif">One thing at a time.</h2>
+              <p className="text-sm text-muted-foreground">{activeTask ? `Working on: ${activeTask.text}` : "Make a little progress today."}</p>
+            </motion.div>}
             <Timer />
             <PlantWidget />
             <SponsorCard />
 
-            {focusModeActive && (
-              <motion.button
-                onClick={() => setFocusMode(false)}
-                className="p-2 rounded-xl glass-panel text-muted-foreground hover:text-foreground mt-4"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                whileHover={{ scale: 1.08 }}
-                whileTap={{ scale: 0.92 }}
-              >
-                <Minimize size={18} />
-              </motion.button>
-            )}
+
           </div>
 
           {/* Side panels — right */}

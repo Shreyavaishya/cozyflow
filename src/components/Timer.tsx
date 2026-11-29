@@ -118,7 +118,7 @@ const Timer = () => {
 
   return (
     <motion.div
-      className="flex flex-col items-center gap-8"
+      className="flex flex-col items-center gap-5"
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6, ease: 'easeOut' }}
@@ -143,12 +143,12 @@ const Timer = () => {
 
       {/* Timer display */}
       <div className="relative flex items-center justify-center" style={{ width: 280, height: 280 }}>
-        <div className="absolute inset-0 rounded-full timer-glow" />
+        <div className={`absolute inset-0 rounded-full timer-glow ${isRunning ? "timer-breathe" : ""}`} />
         <ProgressRing progress={progress} />
         <div className="flex flex-col items-center z-10">
           <AnimatePresence mode="wait">
             <motion.span
-              key={timeLeft}
+              key={mode}
               className={`text-6xl timer-digits font-serif ${modeColors[mode]}`}
               initial={{ opacity: 0.6, scale: 0.98 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -180,6 +180,7 @@ const Timer = () => {
       {/* Controls */}
       <div className="flex gap-3 items-center">
         <motion.button
+          aria-label="Reset timer"
           onClick={resetTimer}
           className="p-3 rounded-xl glass-panel text-muted-foreground hover:text-foreground transition-colors"
           whileHover={{ scale: 1.08 }}
@@ -189,6 +190,7 @@ const Timer = () => {
         </motion.button>
 
         <motion.button
+          aria-label={isRunning ? "Pause timer" : "Start timer"}
           onClick={isRunning ? handlePause : handleStart}
           className="p-5 rounded-2xl bg-primary text-primary-foreground shadow-lg"
           whileHover={{ scale: 1.06 }}
@@ -198,6 +200,7 @@ const Timer = () => {
         </motion.button>
 
         <motion.button
+          aria-label="Skip session"
           onClick={() => completeSession(false)}
           className="p-3 rounded-xl glass-panel text-muted-foreground hover:text-foreground transition-colors"
           whileHover={{ scale: 1.08 }}

@@ -99,50 +99,50 @@
   }
 
   .dark {
-    --background: 25 15% 10%;
-    --foreground: 30 15% 88%;
+    --background: 235 19% 10%;
+    --foreground: 250 24% 92%;
 
-    --card: 25 15% 13%;
-    --card-foreground: 30 15% 88%;
+    --card: 235 19% 15%;
+    --card-foreground: 250 24% 92%;
 
-    --popover: 25 15% 13%;
-    --popover-foreground: 30 15% 88%;
+    --popover: 235 19% 15%;
+    --popover-foreground: 250 24% 92%;
 
-    --primary: 30 70% 55%;
-    --primary-foreground: 25 15% 8%;
+    --primary: 265 52% 78%;
+    --primary-foreground: 250 25% 12%;
 
-    --secondary: 25 12% 18%;
+    --secondary: 235 17% 20%;
     --secondary-foreground: 30 15% 80%;
 
-    --muted: 25 10% 18%;
-    --muted-foreground: 30 10% 55%;
+    --muted: 235 17% 22%;
+    --muted-foreground: 245 15% 72%;
 
     --accent: 30 50% 30%;
-    --accent-foreground: 30 15% 88%;
+    --accent-foreground: 250 24% 92%;
 
     --destructive: 0 50% 35%;
-    --destructive-foreground: 30 15% 88%;
+    --destructive-foreground: 250 24% 92%;
 
-    --border: 25 12% 20%;
-    --input: 25 12% 20%;
-    --ring: 30 70% 55%;
+    --border: 235 15% 29%;
+    --input: 235 15% 29%;
+    --ring: 265 52% 78%;
 
-    --timer-glow: 30 70% 45%;
-    --blob-1: 30 50% 25%;
-    --blob-2: 20 35% 20%;
-    --blob-3: 340 25% 20%;
+    --timer-glow: 265 55% 65%;
+    --blob-1: 265 42% 33%;
+    --blob-2: 220 45% 28%;
+    --blob-3: 300 28% 26%;
 
-    --glass: 25 15% 15% / 0.6;
-    --glass-border: 25 12% 25% / 0.4;
+    --glass: 235 19% 17% / 0.82;
+    --glass-border: 245 20% 35% / 0.65;
 
-    --sidebar-background: 25 15% 8%;
+    --sidebar-background: 250 25% 12%;
     --sidebar-foreground: 30 15% 85%;
-    --sidebar-primary: 30 70% 55%;
-    --sidebar-primary-foreground: 25 15% 8%;
+    --sidebar-primary: 265 52% 78%;
+    --sidebar-primary-foreground: 250 25% 12%;
     --sidebar-accent: 25 12% 15%;
     --sidebar-accent-foreground: 30 15% 85%;
-    --sidebar-border: 25 12% 18%;
-    --sidebar-ring: 30 70% 55%;
+    --sidebar-border: 235 17% 20%;
+    --sidebar-ring: 265 52% 78%;
   }
 }
 
@@ -214,3 +214,7 @@
     background-size: 256px;
   }
 }
+
+@keyframes timer-breathe { 0%, 100% { opacity: .65; transform: scale(1); } 50% { opacity: 1; transform: scale(1.035); } }
+.timer-breathe { animation: timer-breathe 5s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .timer-breathe { animation: none; } }

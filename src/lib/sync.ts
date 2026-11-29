@@ -5,6 +5,8 @@ export const pickSyncable = (s: ReturnType<typeof useStore.getState>) => ({
   settings: s.settings,
   stats: s.stats,
   tasks: s.tasks,
+  deletedTaskIds: s.deletedTaskIds,
+  deletedCountdownIds: s.deletedCountdownIds,
   countdowns: s.countdowns,
   activeTaskId: s.activeTaskId,
   plantStage: s.plantStage,
@@ -38,13 +40,18 @@ const mergeTasks = (a: Task[] = [], b: Task[] = []) => {
 const mergeCountdowns = (a: Countdown[] = [], b: Countdown[] = []) => {
   const map = new Map<string, Countdown>();
   [...a, ...b].forEach(c => map.set(c.id, c));
-  return [...map.values()].slice(0, 20);
+  return [...map.values()];
 };
 
 /** Merge remote data into local so nothing is lost when a user signs in on a new device. */
 export const mergeRemote = (local: SyncData, remote: Partial<SyncData> | null): SyncData => {
   if (!remote || Object.keys(remote).length === 0) return local;
+  const deletedTaskIds = [...new Set([...local.deletedTaskIds, ...(remote.deletedTaskIds ?? [])])];
+  const deletedCountdownIds = [...new Set([...local.deletedCountdownIds, ...(remote.deletedCountdownIds ?? [])])];
+  const tasks = mergeTasks(local.tasks, remote.tasks).filter(t => !deletedTaskIds.includes(t.id));
+  const active = remote.activeTaskId ?? local.activeTaskId;
   return {
+    deletedTaskIds, deletedCountdownIds,
     theme: remote.theme ?? local.theme,
     settings: { ...local.settings, ...(remote.settings ?? {}) },
     stats: {
@@ -52,9 +59,9 @@ export const mergeRemote = (local: SyncData, remote: Partial<SyncData> | null): 
       totalMinutes: Math.max(local.stats.totalMinutes, remote.stats?.totalMinutes ?? 0),
       dailyHistory: mergeHistory(local.stats.dailyHistory, remote.stats?.dailyHistory),
     },
-    tasks: mergeTasks(local.tasks, remote.tasks),
-    countdowns: mergeCountdowns(local.countdowns, remote.countdowns),
-    activeTaskId: remote.activeTaskId ?? local.activeTaskId,
+    tasks,
+    countdowns: mergeCountdowns(local.countdowns, remote.countdowns).filter(c => !deletedCountdownIds.includes(c.id)).slice(0, 20),
+    activeTaskId: tasks.some(t => t.id === active) ? active : null,
     plantStage: Math.max(local.plantStage, remote.plantStage ?? 0) as SyncData['plantStage'],
     sessionsCompleted: Math.max(local.sessionsCompleted, remote.sessionsCompleted ?? 0),
   };

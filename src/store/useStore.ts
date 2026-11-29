@@ -83,6 +83,8 @@ interface StoreState {
 
   // Tasks
   tasks: Task[];
+  deletedTaskIds: string[];
+  deletedCountdownIds: string[];
   addTask: (text: string) => void;
   toggleTask: (id: string) => void;
   deleteTask: (id: string) => void;
@@ -283,6 +285,8 @@ export const useStore = create<StoreState>()(
 
       // Tasks
       tasks: [],
+      deletedTaskIds: [],
+      deletedCountdownIds: [],
       addTask: (text) => set(s => ({
         tasks: [...s.tasks, { id: crypto.randomUUID(), text, completed: false, createdAt: Date.now(), pomodoros: 0 }]
       })),
@@ -291,6 +295,7 @@ export const useStore = create<StoreState>()(
       })),
       deleteTask: (id) => set(s => ({
         tasks: s.tasks.filter(t => t.id !== id),
+        deletedTaskIds: [...new Set([...s.deletedTaskIds, id])],
         activeTaskId: s.activeTaskId === id ? null : s.activeTaskId,
       })),
       activeTaskId: null,
@@ -310,7 +315,7 @@ export const useStore = create<StoreState>()(
       addCountdown: (title, date) => set(s => ({
         countdowns: [...s.countdowns, { id: crypto.randomUUID(), title, date }].slice(0, 20),
       })),
-      removeCountdown: (id) => set(s => ({ countdowns: s.countdowns.filter(c => c.id !== id) })),
+      removeCountdown: (id) => set(s => ({ countdowns: s.countdowns.filter(c => c.id !== id), deletedCountdownIds: [...new Set([...s.deletedCountdownIds, id])] })),
 
       // Sound mixer
       mixer: {},
@@ -325,7 +330,7 @@ export const useStore = create<StoreState>()(
     }),
     {
       name: 'cozy-pomodoro-storage',
-      version: 7,
+      version: 8,
       migrate: (persistedState, version) => {
         const persisted = persistedState as LegacyPersisted | null;
         if (version < 2 && persisted) {
@@ -345,6 +350,8 @@ export const useStore = create<StoreState>()(
           persisted.settings = { scene: 'default', chime: 'bell', fontStyle: 'modern', accent: 'terracotta', cursorGlow: false, dailyGoalMinutes: 60, ...(persisted.settings ?? {}) };
           delete persisted.settings.cursorEnabled; // old custom-cursor flag, no longer used
           persisted.countdowns = persisted.countdowns ?? [];
+          persisted.deletedTaskIds = persisted.deletedTaskIds ?? [];
+          persisted.deletedCountdownIds = persisted.deletedCountdownIds ?? [];
         }
         return persisted as unknown as StoreState;
       },
@@ -353,6 +360,8 @@ export const useStore = create<StoreState>()(
         settings: state.settings,
         stats: state.stats,
         tasks: state.tasks,
+        deletedTaskIds: state.deletedTaskIds,
+        deletedCountdownIds: state.deletedCountdownIds,
         countdowns: state.countdowns,
         activeTaskId: state.activeTaskId,
         plantStage: state.plantStage,

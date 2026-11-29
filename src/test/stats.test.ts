@@ -32,3 +32,12 @@ describe('mergeRemote', () => {
     expect(merged.tasks.map(t => t.id)).toEqual(['a', 'b']);
   });
 });
+
+
+it('does not resurrect deleted tasks or countdowns from either device', () => {
+  const local = { ...pickSyncable(useStore.getState()), deletedTaskIds: ['a'], deletedCountdownIds: ['c'], tasks: [{ id: 'b', text: 'b', completed: false, createdAt: 1, pomodoros: 0 }], countdowns: [] };
+  const merged = mergeRemote(local, { deletedTaskIds: ['b'], tasks: [{ id: 'a', text: 'a', completed: false, createdAt: 1, pomodoros: 0 }], countdowns: [{ id: 'c', title: 'Exam', date: '2027-01-01' }], activeTaskId: 'a' });
+  expect(merged.tasks).toEqual([]);
+  expect(merged.countdowns).toEqual([]);
+  expect(merged.activeTaskId).toBeNull();
+});

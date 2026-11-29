@@ -49,19 +49,22 @@ export const useCloudSync = () => {
       if (cancelled) return;
       if (error) { console.error('[cloud sync] load failed:', error); setErrorMsg(error.message); setStatus('error'); return; }
       const merged = mergeRemote(pickSyncable(useStore.getState()), data?.data ?? null);
+      const before = useStore.getState();
       useStore.setState(merged);
+      if (!before.isRunning && before.pausedTimeLeft === null) before.resetTimer();
       document.documentElement.classList.toggle('dark', merged.theme === 'dark');
       ready.current = true;
       await push();
     })();
 
-    const unsub = useStore.subscribe(() => {
+    const unsub = useStore.subscribe((state, previous) => {
+      if (JSON.stringify(pickSyncable(state)) === JSON.stringify(pickSyncable(previous))) return;
       if (!ready.current) return;
       clearTimeout(timer.current);
       timer.current = setTimeout(push, 1500);
     });
 
-    return () => { cancelled = true; unsub(); clearTimeout(timer.current); };
+    return () => { cancelled = true; ready.current = false; unsub(); clearTimeout(timer.current); };
   }, [session]);
 
   return { session, status, errorMsg, authReady };

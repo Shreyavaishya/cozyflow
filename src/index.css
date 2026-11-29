@@ -351,3 +351,9 @@ html[data-palette="lavender"][data-accent] {
 @media (prefers-reduced-motion: reduce) {
   [data-state=open], [data-state=closed] { animation-duration: 0.01ms !important; }
 }
+
+/* Open timer: no enclosing ring or card. */
+.timer-open-face { width: 100%; min-height: 180px; padding-block: 24px; }
+.timer-open-face .timer-open-digits { font-family: inherit; font-size: clamp(3.5rem, 12vw, 6.5rem); font-weight: 300; line-height: 1.1; letter-spacing: -.055em; font-variant-numeric: tabular-nums; }
+.focus-space .timer-open-face { min-height: 0; padding-block: clamp(12px, 4dvh, 36px); }
+.focus-space .timer-open-face .timer-open-digits { font-size: clamp(3rem, 13dvh, 6.5rem); }

@@ -4,6 +4,8 @@ export const pickSyncable = (s: ReturnType<typeof useStore.getState>) => ({
   theme: s.theme,
   settings: s.settings,
   stats: s.stats,
+  notes: s.notes,
+  deletedNoteIds: s.deletedNoteIds,
   tasks: s.tasks,
   deletedTaskIds: s.deletedTaskIds,
   deletedCountdownIds: s.deletedCountdownIds,
@@ -46,12 +48,19 @@ const mergeCountdowns = (a: Countdown[] = [], b: Countdown[] = []) => {
 /** Merge remote data into local so nothing is lost when a user signs in on a new device. */
 export const mergeRemote = (local: SyncData, remote: Partial<SyncData> | null): SyncData => {
   if (!remote || Object.keys(remote).length === 0) return local;
+  const deletedNoteIds = [...new Set([...local.deletedNoteIds, ...(remote.deletedNoteIds ?? [])])];
+  const noteMap = new Map<string, SyncData['notes'][number]>();
+  for (const note of [...local.notes, ...(remote.notes ?? [])]) {
+    const previous = noteMap.get(note.id);
+    if (!previous || note.updatedAt > previous.updatedAt || (note.updatedAt === previous.updatedAt && note.text > previous.text)) noteMap.set(note.id, note);
+  }
+  const notes = [...noteMap.values()].filter(n => !deletedNoteIds.includes(n.id)).sort((a,b) => a.createdAt - b.createdAt);
   const deletedTaskIds = [...new Set([...local.deletedTaskIds, ...(remote.deletedTaskIds ?? [])])];
   const deletedCountdownIds = [...new Set([...local.deletedCountdownIds, ...(remote.deletedCountdownIds ?? [])])];
   const tasks = mergeTasks(local.tasks, remote.tasks).filter(t => !deletedTaskIds.includes(t.id));
   const active = remote.activeTaskId ?? local.activeTaskId;
   return {
-    deletedTaskIds, deletedCountdownIds,
+    notes, deletedNoteIds, deletedTaskIds, deletedCountdownIds,
     theme: remote.theme ?? local.theme,
     settings: { ...local.settings, ...(remote.settings ?? {}) },
     stats: {

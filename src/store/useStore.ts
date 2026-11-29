@@ -32,7 +32,10 @@ export interface Countdown {
 
 export type PaletteId = 'default' | 'matcha' | 'mocha' | 'rose' | 'lavender';
 
+export interface BrainNote { id: string; text: string; createdAt: number; updatedAt: number; }
+
 interface Settings {
+  timerStyle?: 'open' | 'ring';
   palette?: PaletteId;
   scene: SceneId;
   chime: ChimeId;
@@ -90,6 +93,12 @@ interface StoreState {
   recordSession: (minutes: number) => void;
 
   // Tasks
+  notes: BrainNote[];
+  deletedNoteIds: string[];
+  addNote: (text: string) => void;
+  editNote: (id: string, text: string) => void;
+  deleteNote: (id: string) => void;
+  convertNote: (id: string) => void;
   tasks: Task[];
   deletedTaskIds: string[];
   deletedCountdownIds: string[];
@@ -322,6 +331,12 @@ export const useStore = create<StoreState>()(
       recordSession: (minutes) => set(s => sessionPatch(s, minutes)),
 
       // Tasks
+      notes: [],
+      deletedNoteIds: [],
+      addNote: (text) => { const value = text.trim().slice(0, 2000); if (value) set(s => ({ notes: [...s.notes, { id: crypto.randomUUID(), text: value, createdAt: Date.now(), updatedAt: Date.now() }] })); },
+      editNote: (id, text) => { const value = text.trim().slice(0, 2000); if (value) set(s => ({ notes: s.notes.map(n => n.id === id ? { ...n, text: value, updatedAt: Math.max(Date.now(), n.updatedAt + 1) } : n) })); },
+      deleteNote: (id) => set(s => ({ notes: s.notes.filter(n => n.id !== id), deletedNoteIds: [...new Set([...s.deletedNoteIds, id])] })),
+      convertNote: (id) => set(s => { const note = s.notes.find(n => n.id === id); if (!note) return s; return { notes: s.notes.filter(n => n.id !== id), deletedNoteIds: [...new Set([...s.deletedNoteIds, id])], tasks: [...s.tasks, { id: `note-${id}`, text: note.text, completed: false, createdAt: Date.now(), pomodoros: 0 }] }; }),
       tasks: [],
       deletedTaskIds: [],
       deletedCountdownIds: [],
@@ -415,6 +430,8 @@ export const useStore = create<StoreState>()(
         theme: state.theme,
         settings: state.settings,
         stats: state.stats,
+        notes: state.notes,
+        deletedNoteIds: state.deletedNoteIds,
         tasks: state.tasks,
         deletedTaskIds: state.deletedTaskIds,
         deletedCountdownIds: state.deletedCountdownIds,

@@ -23,6 +23,7 @@ const Timer = () => {
     mode, setMode, isRunning, timeLeft, setTimeLeft, sessionsCompleted,
     resetTimer, settings, startTimer, pauseTimer, finishTimer, recoveryPending, sessionDuration,
   } = useStore();
+  const ring = settings.timerStyle === 'ring';
   const reduced = useReducedMotion();
   const [celebration, setCelebration] = useState('');
   useEffect(() => { if (!celebration) return; const id = setTimeout(() => setCelebration(''), 4500); return () => clearTimeout(id); }, [celebration]);
@@ -104,14 +105,13 @@ const Timer = () => {
       </div>
 
       {/* Timer display */}
-      <div className="timer-face relative flex items-center justify-center">
-        <div className={`absolute inset-0 rounded-full timer-glow ${isRunning ? "timer-breathe" : ""}`} />
-        <ProgressRing progress={progress} />
+      <div className={`${ring ? 'timer-face' : 'timer-open-face'} relative flex items-center justify-center`}>
+        {ring && <><div className={`absolute inset-0 rounded-full timer-glow ${isRunning ? "timer-breathe" : ""}`} /><ProgressRing progress={progress} /></>}
         <div className="flex flex-col items-center z-10">
           <AnimatePresence mode="wait">
             <motion.span
               key={mode}
-              className={`text-6xl timer-digits font-serif ${modeColors[mode]}`}
+              className={`text-6xl timer-digits ${ring ? 'font-serif' : 'timer-open-digits'} ${modeColors[mode]}`}
               initial={{ opacity: 0.6, scale: 0.98 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.15 }}
@@ -120,6 +120,7 @@ const Timer = () => {
             </motion.span>
           </AnimatePresence>
           <span className="text-sm text-muted-foreground mt-1">{modeLabels[mode]}</span>
+          {!ring && <div role="progressbar" aria-label="Session progress" aria-valuenow={Math.round(progress * 100)} className="mt-5 h-1 w-full max-w-56 rounded-full bg-muted overflow-hidden"><div className="h-full rounded-full bg-primary" style={{ width: `${progress * 100}%` }} /></div>}
         </div>
       </div>
 

@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Sun, Moon, Settings, Maximize, Minimize } from 'lucide-react';
 import { useStore } from '@/store/useStore';
 import Timer from '@/components/Timer';
+import BrainDump from '@/components/BrainDump';
 import SceneBackground from '@/components/SceneBackground';
 import { SCENES, SceneId } from '@/lib/scenes';
 import CustomCursor from '@/components/CustomCursor';
@@ -58,7 +59,7 @@ const Index = () => {
   // Escape exits focus mode
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && focusModeActive) setFocusMode(false);
+      if (e.key === 'Escape' && focusModeActive && !document.querySelector('[role="dialog"]')) setFocusMode(false);
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
@@ -160,6 +161,7 @@ const Index = () => {
               <p className="text-sm text-muted-foreground">{activeTask ? `Working on: ${activeTask.text}` : "Make a little progress today."}</p>
             </motion.div>}
             <Timer />
+            <BrainDump />
             {!focusModeActive && <><PlantWidget /><SponsorCard /></>}
 
 

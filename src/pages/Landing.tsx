@@ -45,6 +45,7 @@ const FREE_FEATURES = [
   'Matcha Garden, light and dark themes',
   '30-second premium theme previews',
   'Timer recovery and focus mode',
+  'Brain Dump and two timer styles',
 ];
 
 const FAQ = [

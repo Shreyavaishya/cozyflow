@@ -11,6 +11,7 @@ export const PRO_FEATURES = [
   'Focus heatmap and full history',
   'Extra ambient sounds (brown and white noise)',
   'All aesthetic scenes (Fireplace, Academia, Sunrise and more)',
+  'Permanent Mocha Evening, Rose Dawn and Lavender Dream themes',
   'Extra accent colors and unlimited countdowns',
   'No sponsor cards',
   'Support an indie developer 💛',

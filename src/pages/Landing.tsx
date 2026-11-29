@@ -15,7 +15,8 @@ import InstallButton from '@/components/InstallButton';
 
 const NAV = [
   { label: 'Features', href: '#features' },
-  { label: 'Themes', href: '#themes' },
+  { label: 'Scenes', href: '#themes' },
+  { label: 'Color themes', href: '#color-themes' },
   { label: 'Pricing', href: '#pricing' },
   { label: 'FAQ', href: '#faq' },
 ];
@@ -27,7 +28,10 @@ const FEATURES = [
   { icon: Flame, title: 'Streaks and heatmaps', text: 'Daily streaks, weekly charts and a 16-week heatmap show how consistent you really are.' },
   { icon: Trophy, title: 'Leaderboard', text: 'Opt in with a display name and climb the weekly ranking. Nothing is public unless you join.' },
   { icon: Hourglass, title: 'Countdowns', text: 'Keep your exam or deadline in sight with a simple days-left counter.' },
-  { icon: Palette, title: 'Make it yours', text: 'Five font styles, accent colors, light and dark mode, and a background that moves with you.' },
+  { icon: Palette, title: 'Make it yours', text: 'Choose a color theme, font, accent and ambient scene to make your space feel like home.' },
+  { icon: Timer, title: 'Pick up where you left off', text: 'Recover your timer after a refresh on the same browser, even without an account.' },
+  { icon: Flame, title: 'A little room to grow', text: 'Watch your plant grow as you complete focus sessions and celebrate your daily goal.' },
+  { icon: Headphones, title: 'Distraction-free focus', text: 'Switch to focus mode for a quieter, simpler timer view.' },
   { icon: Share2, title: 'Share your streak', text: 'Turn your week into a clean card and post it in one tap.' },
 ];
 
@@ -38,10 +42,15 @@ const FREE_FEATURES = [
   'Leaderboard and share cards',
   'Cloud sync across devices',
   '1 countdown, 3 accent colors',
+  'Matcha Garden, light and dark themes',
+  '30-second premium theme previews',
+  'Timer recovery and focus mode',
 ];
 
 const FAQ = [
   { q: 'Is Cozy Flow free?', a: 'Yes. The timer, tasks, streaks, sounds, leaderboard and sync are free. Pro adds the heatmap, extra sounds and accent colors, unlimited countdowns, and removes sponsor cards.' },
+  { q: 'Can I try premium color themes?', a: 'Yes. Preview Mocha Evening, Rose Dawn or Lavender Dream for 30 seconds in the app settings. Matcha Garden is free, and Pro unlocks permanent premium theme selection.' },
+  { q: 'What happens if I refresh during a session?', a: 'Timer recovery lets you resume on the same browser or review an expired session. Guest and signed-in progress are kept separate.' },
   { q: 'Do I need an account?', a: 'No. Everything works without signing in and stays in your browser. Sign in with an email link to sync your stats across devices and join the leaderboard.' },
   { q: 'How does Pro billing work?', a: 'Pro is a one-time payment per period (monthly, yearly or lifetime) through Razorpay, with UPI and cards. There is no auto-renewal, so you are never charged unexpectedly.' },
   { q: 'What do sponsor cards look like?', a: 'A small card appears only during breaks, never while you focus. Pro users do not see them.' },
@@ -69,7 +78,7 @@ const Navbar = () => {
             <span>🍅</span> Cozy Flow
           </Link>
 
-          <div className="hidden md:flex items-center gap-7 text-sm text-muted-foreground">
+          <div className="hidden lg:flex items-center gap-5 text-sm text-muted-foreground">
             {NAV.map(n => <a key={n.href} href={n.href} className="hover:text-foreground transition-colors">{n.label}</a>)}
             <Link to="/sponsor" className="hover:text-foreground transition-colors">Sponsor</Link>
           </div>
@@ -82,14 +91,14 @@ const Navbar = () => {
             <Link to="/app" className="hidden sm:inline-flex items-center gap-1.5 rounded-xl bg-primary text-primary-foreground text-sm px-4 py-2 hover:opacity-90">
               Open app <ArrowRight size={14} />
             </Link>
-            <button onClick={() => setOpen(o => !o)} aria-label="Menu" className="md:hidden p-2 rounded-xl text-muted-foreground">
+            <button onClick={() => setOpen(o => !o)} aria-label="Menu" className="lg:hidden p-2 rounded-xl text-muted-foreground">
               {open ? <X size={20} /> : <Menu size={20} />}
             </button>
           </div>
         </div>
 
         {open && (
-          <div className="md:hidden mt-3 pt-3 border-t border-border flex flex-col gap-1 text-sm">
+          <div className="lg:hidden mt-3 pt-3 border-t border-border flex flex-col gap-1 text-sm">
             {NAV.map(n => (
               <a key={n.href} href={n.href} onClick={() => setOpen(false)} className="px-2 py-2 rounded-lg text-muted-foreground hover:text-foreground">{n.label}</a>
             ))}
@@ -144,15 +153,15 @@ const HeroPreview = () => {
       </div>
 
       <motion.div
-        className="glass-panel rounded-2xl px-4 py-3 absolute -left-4 sm:-left-14 top-10 shadow-lg hidden sm:block"
+        className="glass-panel rounded-2xl px-4 py-3 absolute -left-4 sm:-left-14 top-10 shadow-lg hidden lg:block"
         animate={{ y: [0, -8, 0] }} transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
       >
-        <p className="text-xs text-muted-foreground">Streak</p>
+        <p className="text-xs text-muted-foreground">Sample streak</p>
         <p className="font-serif text-2xl timer-digits">🔥 12 days</p>
       </motion.div>
 
       <motion.div
-        className="glass-panel rounded-2xl p-3 absolute -right-4 sm:-right-14 bottom-24 shadow-lg hidden sm:block"
+        className="glass-panel rounded-2xl p-3 absolute -right-4 sm:-right-14 bottom-24 shadow-lg hidden lg:block"
         animate={{ y: [0, 8, 0] }} transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
       >
         <div className="grid grid-cols-7 gap-1">
@@ -160,14 +169,14 @@ const HeroPreview = () => {
             <span key={i} className={`h-3.5 w-3.5 rounded-[4px] ${n === 0 ? 'bg-primary/10' : n === 1 ? 'bg-primary/30' : n === 2 ? 'bg-primary/50' : n === 3 ? 'bg-primary/75' : 'bg-primary'}`} />
           ))}
         </div>
-        <p className="text-[10px] text-muted-foreground mt-2">Focus heatmap</p>
+        <p className="text-[10px] text-muted-foreground mt-2">Sample heatmap</p>
       </motion.div>
 
       <motion.div
-        className="glass-panel rounded-2xl px-4 py-3 absolute -right-2 sm:-right-10 -top-4 shadow-lg hidden sm:block text-xs"
+        className="glass-panel rounded-2xl px-4 py-3 absolute -right-2 sm:-right-10 -top-4 shadow-lg hidden lg:block text-xs"
         animate={{ y: [0, -6, 0] }} transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
       >
-        <p className="text-muted-foreground mb-1">This week</p>
+        <p className="text-muted-foreground mb-1">Sample week</p>
         <p>🥇 Asha <span className="text-muted-foreground">· 14h</span></p>
         <p>🥈 Rohan <span className="text-muted-foreground">· 11h</span></p>
         <p>🥉 Meera <span className="text-muted-foreground">· 9h</span></p>
@@ -191,6 +200,51 @@ const EmbedLink = () => {
         {copied ? 'Copied' : 'Copy'}
       </button>
     </div>
+  );
+};
+
+const COLOR_THEMES = [
+  { name: 'Matcha Garden', bg: '105 24% 90%', card: '90 28% 96%', ink: '120 20% 18%', accent: '135 25% 34%', pro: false },
+  { name: 'Mocha Evening', bg: '22 22% 12%', card: '22 22% 19%', ink: '30 35% 90%', accent: '28 45% 72%', pro: true },
+  { name: 'Rose Dawn', bg: '350 38% 93%', card: '350 60% 97%', ink: '345 25% 20%', accent: '345 38% 42%', pro: true },
+  { name: 'Lavender Dream', bg: '265 35% 93%', card: '265 50% 97%', ink: '265 25% 20%', accent: '265 38% 43%', pro: true },
+];
+
+const ColorShowcase = () => {
+  const [selected, setSelected] = useState(0);
+  const t = COLOR_THEMES[selected];
+  const color = (v: string) => `hsl(${v})`;
+  return (
+    <section id="color-themes" className="scroll-mt-24 max-w-6xl mx-auto px-6 py-20">
+      <motion.div {...fade} className="text-center max-w-2xl mx-auto mb-10">
+        <p className="text-xs uppercase tracking-widest text-primary">Color themes</p>
+        <h2 className="mt-3 font-serif text-3xl md:text-4xl font-semibold">A space that feels like you</h2>
+        <p className="mt-3 text-muted-foreground">Explore four palettes below. Try premium themes for 30 seconds in the app settings.</p>
+      </motion.div>
+      <div className="grid lg:grid-cols-2 gap-5 items-stretch">
+        <div className="rounded-3xl p-5 sm:p-8 border border-border transition-colors duration-300 motion-reduce:transition-none" style={{background: color(t.bg), color: color(t.ink)}}>
+          <div className="flex justify-between items-center text-sm mb-5"><span>Cozy Flow · Demo</span><span>{t.name}</span></div>
+          <div className="rounded-2xl p-5 text-center" style={{background: color(t.card)}}>
+            <p className="text-sm">One thing at a time.</p>
+            <div className="mx-auto my-5 w-36 h-36 rounded-full border-4 flex flex-col items-center justify-center" style={{borderColor: color(t.accent)}}>
+              <span className="font-serif text-4xl timer-digits" style={{color: color(t.accent)}}>25:00</span><span className="text-xs">Focus</span>
+            </div>
+            <span className="inline-block rounded-xl px-5 py-2 text-sm" style={{background: color(t.accent), color: t.name === 'Mocha Evening' ? color(t.bg) : '#fff'}}>Focus session</span>
+          </div>
+          <div className="mt-4 grid grid-cols-2 gap-3 text-sm"><div className="rounded-xl p-3" style={{background: color(t.card)}}>Today · 3 sessions</div><div className="rounded-xl p-3" style={{background: color(t.card)}}>🌱 Growing together</div></div>
+        </div>
+        <div className="flex flex-col gap-3">
+          <div className="grid grid-cols-2 gap-3 flex-1">
+            {COLOR_THEMES.map((theme, i) => <button key={theme.name} type="button" aria-pressed={selected === i} onClick={() => setSelected(i)} className={`glass-panel rounded-2xl p-4 text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${selected === i ? 'ring-2 ring-primary' : 'hover:bg-muted/50'}`}>
+              <div className="flex gap-1 mb-3">{[theme.bg, theme.card, theme.accent].map(v => <span key={v} className="h-8 flex-1 rounded-md border border-black/10" style={{background: color(v)}} />)}</div>
+              <span className="font-serif font-semibold block">{theme.name}</span><span className="text-xs text-muted-foreground">{theme.pro ? 'Pro · free preview' : 'Free forever'}</span>
+              <span className="block text-xs text-primary mt-2 min-h-[1rem]">{selected === i ? 'Selected preview' : ''}</span>
+            </button>)}
+          </div>
+          <Link to="/app" className="rounded-xl bg-primary text-primary-foreground px-5 py-3 text-center font-medium hover:opacity-90">Explore themes in app settings</Link>
+        </div>
+      </div>
+    </section>
   );
 };
 
@@ -240,20 +294,20 @@ const Landing = () => {
       <section className="max-w-6xl mx-auto px-6 pt-36 pb-24 grid lg:grid-cols-2 gap-16 items-center">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="text-center lg:text-left">
           <span className="inline-block glass-panel rounded-full px-3 py-1 text-xs text-muted-foreground mb-5">
-            Aesthetic Pomodoro · Ambient sounds · Streaks · Leaderboard
+            Your little corner of calm · Free to start
           </span>
           <h1 className="font-serif text-5xl md:text-6xl font-semibold tracking-tight leading-[1.05]">
             Focus that feels <span className="text-primary">cozy</span>.
           </h1>
           <p className="mt-5 text-lg text-muted-foreground max-w-xl mx-auto lg:mx-0">
-            An aesthetic Pomodoro timer with cozy scenes, ambient sounds, streaks and heatmaps. Set any length, make it yours, and stay in the zone. Free to start.
+            Make room for meaningful work with a flexible focus timer, calming sounds, beautiful color themes and a little plant that grows with your progress.
           </p>
           <div className="mt-8 flex flex-wrap gap-3 justify-center lg:justify-start">
             <Link to="/app" className="inline-flex items-center gap-2 rounded-xl bg-primary text-primary-foreground px-6 py-3 font-medium hover:opacity-90">
               Start focusing <ArrowRight size={16} />
             </Link>
-            <a href="#features" className="inline-flex items-center rounded-xl glass-panel px-6 py-3 font-medium hover:bg-muted/50">
-              See features
+            <a href="#color-themes" className="inline-flex items-center rounded-xl glass-panel px-6 py-3 font-medium hover:bg-muted/50">
+              Explore your space
             </a>
           </div>
           <p className="mt-4 text-xs text-muted-foreground">No account needed. Works right in your browser.</p>
@@ -267,6 +321,7 @@ const Landing = () => {
       <section id="themes" className="scroll-mt-24 max-w-6xl mx-auto px-6 py-20">
         <motion.div {...fade} className="text-center max-w-2xl mx-auto mb-12">
           <h2 className="font-serif text-3xl md:text-4xl font-semibold">Pick your aesthetic</h2>
+          <p className="mt-2 text-xs uppercase tracking-widest text-primary">Ambient scenes</p>
           <p className="mt-3 text-muted-foreground">Falling petals, a crackling fireplace, twinkling stars. Choose a scene that matches your study mood, in light or dark.</p>
         </motion.div>
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
@@ -287,6 +342,8 @@ const Landing = () => {
           ))}
         </div>
       </section>
+
+      <ColorShowcase />
 
       {/* Features */}
       <section id="features" className="scroll-mt-24 max-w-6xl mx-auto px-6 py-20">
@@ -334,7 +391,7 @@ const Landing = () => {
           </motion.div>
 
           <motion.div {...fade} transition={{ duration: 0.5, delay: 0.08 }} className="glass-panel rounded-3xl p-7 flex flex-col ring-2 ring-primary/50 relative">
-            <span className="absolute -top-3 left-7 rounded-full bg-primary text-primary-foreground text-xs px-3 py-1">Most popular</span>
+            <span className="absolute -top-3 left-7 rounded-full bg-primary text-primary-foreground text-xs px-3 py-1">Full experience</span>
             <h3 className="font-serif text-xl font-semibold">Pro</h3>
             <p className="mt-2 font-serif text-4xl timer-digits">₹{PLANS.monthly.price}<span className="text-base font-normal text-muted-foreground">/month</span></p>
             <p className="text-xs text-muted-foreground mt-1">
@@ -394,11 +451,12 @@ const Landing = () => {
             </a>.
             </p>
           </div>
-          <div className="flex gap-14 text-sm">
+          <div className="flex flex-wrap gap-8 md:gap-14 text-sm">
             <div className="flex flex-col gap-2">
               <span className="font-medium">Product</span>
               <a href="#features" className="text-muted-foreground hover:text-foreground">Features</a>
-              <a href="#themes" className="text-muted-foreground hover:text-foreground">Themes</a>
+              <a href="#themes" className="text-muted-foreground hover:text-foreground">Ambient scenes</a>
+              <a href="#color-themes" className="text-muted-foreground hover:text-foreground">Color themes</a>
               <a href="#pricing" className="text-muted-foreground hover:text-foreground">Pricing</a>
               <a href="#faq" className="text-muted-foreground hover:text-foreground">FAQ</a>
             </div>

@@ -30,7 +30,10 @@ export interface Countdown {
   date: string; // YYYY-MM-DD, local
 }
 
+export type PaletteId = 'default' | 'matcha' | 'mocha' | 'rose' | 'lavender';
+
 interface Settings {
+  palette?: PaletteId;
   scene: SceneId;
   chime: ChimeId;
   fontStyle: FontStyle;
@@ -258,7 +261,8 @@ export const useStore = create<StoreState>()(
       },
       updateSettings: (s) => set(state => {
         const newSettings = { ...state.settings, ...s };
-        const newTimeLeft = state.isRunning ? state.timeLeft : getDuration(state.mode, newSettings);
+        const durationChanged = getDuration(state.mode, state.settings) !== getDuration(state.mode, newSettings);
+        const newTimeLeft = state.isRunning || !durationChanged ? state.timeLeft : getDuration(state.mode, newSettings);
         return { settings: newSettings, timeLeft: newTimeLeft };
       }),
 

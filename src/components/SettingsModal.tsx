@@ -5,7 +5,7 @@ import { SCENES } from '@/lib/scenes';
 import { CHIMES, playChime } from '@/lib/chime';
 import { useProStore } from '@/store/useProStore';
 import { PRO_ACCENTS } from '@/hooks/useAppearance';
-import type { AccentId, FontStyle } from '@/store/useStore';
+import type { AccentId, FontStyle, PaletteId } from '@/store/useStore';
 import { Slider } from '@/components/ui/slider';
 import { useStore } from '@/store/useStore';
 
@@ -14,6 +14,14 @@ interface Props {
   onOpenChange: (v: boolean) => void;
 }
 
+
+const PALETTES: { id: PaletteId; label: string; colors: string[]; pro?: boolean }[] = [
+  { id: 'default', label: 'Original / Midnight', colors: ['#f3ede7', '#bf6949', '#15151f'] },
+  { id: 'matcha', label: 'Matcha Garden', colors: ['#e6ecdf', '#64836b', '#f4f6ee'] },
+  { id: 'mocha', label: 'Mocha Evening', colors: ['#251c18', '#d6b091', '#382a24'], pro: true },
+  { id: 'rose', label: 'Rose Dawn', colors: ['#f5e6e8', '#b87588', '#fff2f3'], pro: true },
+  { id: 'lavender', label: 'Lavender Dream', colors: ['#eae4f4', '#9174bd', '#f7f2ff'], pro: true },
+];
 
 const FONTS: { id: FontStyle; label: string; family: string }[] = [
   { id: 'modern', label: 'Modern', family: "'Inter Variable', sans-serif" },
@@ -59,6 +67,21 @@ const SettingsModal = ({ open, onOpenChange }: Props) => {
           <DialogTitle className="font-serif text-xl">Settings</DialogTitle>
         </DialogHeader>
         <div className="space-y-5 py-2">
+          <section className="space-y-2">
+            <p className="text-sm font-medium">Color themes</p>
+            <p className="text-xs text-muted-foreground">Choose a palette. Original follows the light/dark toggle.</p>
+            <div className="grid grid-cols-2 gap-2">
+              {PALETTES.map(p => {
+                const locked = !!p.pro && !isPro;
+                const active = !locked && (settings.palette ?? 'default') === p.id;
+                return <button key={p.id} aria-pressed={active} onClick={() => locked ? (onOpenChange(false), openUpgrade()) : updateSettings({ palette: p.id })} className={`rounded-xl border p-2 text-left transition-colors hover:bg-muted/50 ${active ? 'ring-2 ring-primary' : ''}`}>
+                  <span className="flex gap-1 mb-2">{p.colors.map(c => <span key={c} className="h-5 flex-1 rounded-md border" style={{ background: c }} />)}</span>
+                  <span className="flex items-center gap-1 text-xs">{locked && <Lock size={12} />}{p.label}</span>
+                  <span className="text-[10px] text-muted-foreground">{p.pro ? 'Pro' : 'Free'}</span>
+                </button>;
+              })}
+            </div>
+          </section>
           {durations.map(({ key, label, min, max }) => (
             <div key={key} className="space-y-2">
               <div className="flex justify-between text-sm">
@@ -111,7 +134,7 @@ const SettingsModal = ({ open, onOpenChange }: Props) => {
             </div>
 
             <button
-              onClick={() => updateSettings({ scene: 'default', fontStyle: 'modern', accent: 'terracotta' })}
+              onClick={() => updateSettings({ scene: 'default', fontStyle: 'modern', accent: 'terracotta', palette: 'default' })}
               className="text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground"
             >
               Reset scene, font and color to default

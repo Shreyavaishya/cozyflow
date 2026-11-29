@@ -110,7 +110,7 @@ const ShareCardPanel = () => {
   return (
     <div className="space-y-3">
       <p className="text-xs text-muted-foreground">Share your streak</p>
-      <div className="flex gap-4 items-start">
+      <div className="flex flex-wrap gap-4 items-start">
         {url ? (
           <img src={url} alt="Your Cozy Flow streak card" className="h-44 rounded-xl border border-border/50" />
         ) : (

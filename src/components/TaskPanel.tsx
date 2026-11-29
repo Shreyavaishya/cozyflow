@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Plus, Trash2, CheckCircle2, Circle, ListTodo, Target } from 'lucide-react';
 import { useStore } from '@/store/useStore';
 
 const TaskPanel = () => {
   const { tasks, addTask, toggleTask, deleteTask, activeTaskId, setActiveTask } = useStore();
+  const reduced = useReducedMotion();
   const [input, setInput] = useState('');
 
   const handleAdd = () => {
@@ -42,14 +43,16 @@ const TaskPanel = () => {
             <motion.div
               key={task.id}
               layout
-              initial={{ opacity: 0, x: -10 }}
+              initial={{ opacity: 0, x: reduced ? 0 : -10 }}
               animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 10 }}
+              exit={{ opacity: 0, x: reduced ? 0 : 10 }}
               className="flex items-center gap-2 p-2 rounded-xl hover:bg-muted/50 group"
             >
-              <button onClick={() => toggleTask(task.id)} className="text-muted-foreground hover:text-primary">
-                {task.completed ? <CheckCircle2 size={16} className="text-primary" /> : <Circle size={16} />}
-              </button>
+              <motion.button aria-label={task.completed ? 'Mark incomplete' : 'Complete task'} onClick={() => toggleTask(task.id)} className="text-muted-foreground hover:text-primary" whileTap={reduced ? undefined : { scale: 0.85 }}>
+                <motion.span className="block" key={String(task.completed)} initial={reduced ? false : { scale: 0.7 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 450, damping: 22 }}>
+                  {task.completed ? <CheckCircle2 size={16} className="text-primary" /> : <Circle size={16} />}
+                </motion.span>
+              </motion.button>
               <span className={`flex-1 text-sm ${task.completed ? 'line-through text-muted-foreground' : ''}`}>
                 {task.text}
                 {task.pomodoros > 0 && <span className="ml-2 text-xs text-muted-foreground">🍅 {task.pomodoros}</span>}

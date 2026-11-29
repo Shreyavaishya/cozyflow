@@ -218,3 +218,108 @@
 @keyframes timer-breathe { 0%, 100% { opacity: .65; transform: scale(1); } 50% { opacity: 1; transform: scale(1.035); } }
 .timer-breathe { animation: timer-breathe 5s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .timer-breathe { animation: none; } }
+
+/* App-only full palettes; custom palette takes precedence over accent. */
+html[data-palette="matcha"][data-accent] {
+  --background: 105 24% 90%;
+  --foreground: 120 20% 18%;
+  --card: 90 28% 96%;
+  --card-foreground: 120 20% 18%;
+  --popover: 90 28% 96%;
+  --popover-foreground: 120 20% 18%;
+  --primary: 135 25% 34%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 105 20% 83%;
+  --secondary-foreground: 120 20% 18%;
+  --muted: 105 20% 83%;
+  --muted-foreground: 120 12% 38%;
+  --accent: 105 20% 83%;
+  --accent-foreground: 120 20% 18%;
+  --border: 105 18% 76%;
+  --input: 105 18% 76%;
+  --ring: 135 25% 34%;
+  --timer-glow: 110 30% 60%;
+  --blob-1: 110 30% 60%;
+  --blob-2: 105 20% 83%;
+  --blob-3: 105 18% 76%;
+  --glass: 90 28% 96% / 0.82;
+  --glass-border: 105 18% 76% / 0.65;
+}
+html[data-palette="mocha"][data-accent] {
+  --background: 22 22% 12%;
+  --foreground: 30 35% 90%;
+  --card: 22 22% 19%;
+  --card-foreground: 30 35% 90%;
+  --popover: 22 22% 19%;
+  --popover-foreground: 30 35% 90%;
+  --primary: 28 45% 72%;
+  --primary-foreground: 22 22% 12%;
+  --secondary: 22 18% 26%;
+  --secondary-foreground: 30 35% 90%;
+  --muted: 22 18% 26%;
+  --muted-foreground: 30 20% 72%;
+  --accent: 22 18% 26%;
+  --accent-foreground: 30 35% 90%;
+  --border: 22 18% 35%;
+  --input: 22 18% 35%;
+  --ring: 28 45% 72%;
+  --timer-glow: 28 40% 45%;
+  --blob-1: 28 40% 45%;
+  --blob-2: 22 18% 26%;
+  --blob-3: 22 18% 35%;
+  --glass: 22 22% 19% / 0.82;
+  --glass-border: 22 18% 35% / 0.65;
+}
+html[data-palette="rose"][data-accent] {
+  --background: 350 38% 93%;
+  --foreground: 345 25% 20%;
+  --card: 350 60% 97%;
+  --card-foreground: 345 25% 20%;
+  --popover: 350 60% 97%;
+  --popover-foreground: 345 25% 20%;
+  --primary: 345 38% 42%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 350 28% 86%;
+  --secondary-foreground: 345 25% 20%;
+  --muted: 350 28% 86%;
+  --muted-foreground: 345 15% 42%;
+  --accent: 350 28% 86%;
+  --accent-foreground: 345 25% 20%;
+  --border: 350 25% 78%;
+  --input: 350 25% 78%;
+  --ring: 345 38% 42%;
+  --timer-glow: 345 45% 65%;
+  --blob-1: 345 45% 65%;
+  --blob-2: 350 28% 86%;
+  --blob-3: 350 25% 78%;
+  --glass: 350 60% 97% / 0.82;
+  --glass-border: 350 25% 78% / 0.65;
+}
+html[data-palette="lavender"][data-accent] {
+  --background: 265 35% 93%;
+  --foreground: 265 25% 20%;
+  --card: 265 50% 97%;
+  --card-foreground: 265 25% 20%;
+  --popover: 265 50% 97%;
+  --popover-foreground: 265 25% 20%;
+  --primary: 265 38% 43%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 265 25% 86%;
+  --secondary-foreground: 265 25% 20%;
+  --muted: 265 25% 86%;
+  --muted-foreground: 265 15% 42%;
+  --accent: 265 25% 86%;
+  --accent-foreground: 265 25% 20%;
+  --border: 265 25% 78%;
+  --input: 265 25% 78%;
+  --ring: 265 38% 43%;
+  --timer-glow: 265 45% 65%;
+  --blob-1: 265 45% 65%;
+  --blob-2: 265 25% 86%;
+  --blob-3: 265 25% 78%;
+  --glass: 265 50% 97% / 0.82;
+  --glass-border: 265 25% 78% / 0.65;
+}
+@media (prefers-reduced-motion: no-preference) {
+  body, .glass-panel { transition: background-color 240ms ease, border-color 240ms ease, color 240ms ease; }
+}

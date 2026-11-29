@@ -64,7 +64,7 @@ const InsightsDialog = () => {
           <BarChart3 size={18} />
         </motion.button>
       </DialogTrigger>
-      <DialogContent className="max-w-lg">
+      <DialogContent className="w-[calc(100%-2rem)] max-w-lg max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain rounded-xl p-4 sm:p-6">
         <DialogHeader>
           <DialogTitle>Your focus insights</DialogTitle>
           <DialogDescription>

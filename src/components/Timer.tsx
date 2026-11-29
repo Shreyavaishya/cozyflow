@@ -23,7 +23,7 @@ const Timer = () => {
     mode, setMode, isRunning, timeLeft, setTimeLeft, sessionsCompleted,
     resetTimer, settings, startTimer, pauseTimer, finishTimer, recoveryPending, sessionDuration,
   } = useStore();
-  const ring = settings.timerStyle === 'ring';
+  const ring = settings.timerStyle !== 'open';
   const reduced = useReducedMotion();
   const [celebration, setCelebration] = useState('');
   useEffect(() => { if (!celebration) return; const id = setTimeout(() => setCelebration(''), 4500); return () => clearTimeout(id); }, [celebration]);

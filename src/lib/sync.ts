@@ -4,6 +4,7 @@ export const pickSyncable = (s: ReturnType<typeof useStore.getState>) => ({
   theme: s.theme,
   settings: s.settings,
   stats: s.stats,
+  focusHistory: s.focusHistory,
   notes: s.notes,
   deletedNoteIds: s.deletedNoteIds,
   tasks: s.tasks,
@@ -60,6 +61,7 @@ export const mergeRemote = (local: SyncData, remote: Partial<SyncData> | null): 
   const tasks = mergeTasks(local.tasks, remote.tasks).filter(t => !deletedTaskIds.includes(t.id));
   const active = remote.activeTaskId ?? local.activeTaskId;
   return {
+    focusHistory: [...new Map([...local.focusHistory, ...(remote.focusHistory ?? [])].map(r => [r.id, r])).values()].sort((a,b) => a.endedAt - b.endedAt),
     notes, deletedNoteIds, deletedTaskIds, deletedCountdownIds,
     theme: remote.theme ?? local.theme,
     settings: { ...local.settings, ...(remote.settings ?? {}) },

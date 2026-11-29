@@ -46,6 +46,7 @@ const FREE_FEATURES = [
   '30-second premium theme previews',
   'Timer recovery and focus mode',
   'Brain Dump and two timer styles',
+  'Detailed focus session history',
 ];
 
 const FAQ = [

@@ -83,7 +83,7 @@ const SettingsModal = ({ open, onOpenChange }: Props) => {
             </div>
           </section>
           <h3 className="border-t pt-4 text-sm font-semibold">Timer preferences</h3>
-          <div className="space-y-2"><p className="text-sm">Timer style</p><div className="flex gap-2">{(['open', 'ring'] as const).map(style => <button key={style} aria-pressed={(settings.timerStyle ?? 'open') === style} onClick={() => updateSettings({ timerStyle: style })} className={`flex-1 rounded-lg border p-2 text-sm ${(settings.timerStyle ?? 'open') === style ? 'bg-primary text-primary-foreground' : 'hover:bg-muted'}`}>{style === 'open' ? 'Open typography' : 'Circular ring'}</button>)}</div></div>
+          <div className="space-y-2"><p className="text-sm">Timer style</p><div className="flex gap-2">{(['open', 'ring'] as const).map(style => <button key={style} aria-pressed={(settings.timerStyle ?? 'ring') === style} onClick={() => updateSettings({ timerStyle: style })} className={`flex-1 rounded-lg border p-2 text-sm ${(settings.timerStyle ?? 'ring') === style ? 'bg-primary text-primary-foreground' : 'hover:bg-muted'}`}>{style === 'open' ? 'Open typography' : 'Circular ring'}</button>)}</div></div>
           {durations.map(({ key, label, min, max }) => (
             <div key={key} className="space-y-2">
               <div className="flex justify-between text-sm">

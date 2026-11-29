@@ -59,7 +59,10 @@ interface Stats {
   dailyHistory: SessionRecord[];
 }
 
+export interface FocusSession { id: string; endedAt: number; seconds: number; status: 'completed' | 'skipped'; task: string | null; }
+
 interface StoreState {
+  focusHistory: FocusSession[];
   // Theme
   theme: 'light' | 'dark';
   toggleTheme: () => void;
@@ -295,7 +298,12 @@ export const useStore = create<StoreState>()(
         const next: TimerMode = s.mode !== 'focus' ? 'focus' : count && completed % 4 === 0 ? 'longBreak' : 'shortBreak';
         const duration = getDuration(next, s.settings);
         const auto = counted && !s.recoveryPending && (s.mode === 'focus' ? s.settings.autoStartBreaks : s.settings.autoStartSessions);
-        set({ ...(count ? sessionPatch(s, (s.sessionDuration ?? getDuration(s.mode, s.settings)) / 60) : {}),
+        const log = s.mode === 'focus' && (count || s.sessionDuration !== null) ? {
+          focusHistory: [...s.focusHistory, { id: crypto.randomUUID(), endedAt: Date.now(),
+            seconds: count ? (s.sessionDuration ?? getDuration(s.mode, s.settings)) : Math.max(0, (s.sessionDuration ?? 0) - (s.isRunning && s.startTimestamp !== null ? Math.max(0, Math.ceil((s.pausedTimeLeft ?? s.timeLeft) - (Date.now() - s.startTimestamp) / 1000)) : s.timeLeft)),
+            status: count ? 'completed' as const : 'skipped' as const, task: s.tasks.find(t => t.id === s.activeTaskId)?.text ?? null }],
+        } : {};
+        set({ ...log, ...(count ? sessionPatch(s, (s.sessionDuration ?? getDuration(s.mode, s.settings)) / 60) : {}),
           sessionsCompleted: completed, plantStage: count ? Math.min(5, s.plantStage + 1) as PlantStage : s.plantStage,
           mode: next, timeLeft: duration, isRunning: auto, startTimestamp: auto ? Date.now() : null,
           pausedTimeLeft: auto ? duration : null, recoveryPending: false, sessionDuration: auto ? duration : null });
@@ -304,6 +312,7 @@ export const useStore = create<StoreState>()(
 
       // Settings
       settings: {
+        timerStyle: 'ring',
         focusDuration: 25,
         shortBreakDuration: 5,
         longBreakDuration: 15,
@@ -327,6 +336,7 @@ export const useStore = create<StoreState>()(
       }),
 
       // Stats
+      focusHistory: [],
       stats: { totalSessions: 0, totalMinutes: 0, dailyHistory: [] },
       recordSession: (minutes) => set(s => sessionPatch(s, minutes)),
 
@@ -430,6 +440,7 @@ export const useStore = create<StoreState>()(
         theme: state.theme,
         settings: state.settings,
         stats: state.stats,
+        focusHistory: state.focusHistory,
         notes: state.notes,
         deletedNoteIds: state.deletedNoteIds,
         tasks: state.tasks,

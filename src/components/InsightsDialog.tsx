@@ -1,10 +1,13 @@
 import { lazy, Suspense, useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { BarChart3, Lock } from 'lucide-react';
+import { BarChart3, Lock, History, CalendarDays } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from '@/components/ui/dialog';
 import { useStore, toDateKey } from '@/store/useStore';
 import { useStreak } from '@/hooks/useStreak';
 import { useProStore } from '@/store/useProStore';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import WeeklyReflection from '@/components/WeeklyReflection';
+import SessionHistory from '@/components/SessionHistory';
 import ShareCardPanel from '@/components/ShareCardPanel';
 import { fmtFocus } from '@/lib/format';
 
@@ -64,8 +67,8 @@ const InsightsDialog = () => {
           <BarChart3 size={18} />
         </motion.button>
       </DialogTrigger>
-      <DialogContent className="w-[calc(100%-2rem)] max-w-lg max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain rounded-xl p-4 sm:p-6">
-        <DialogHeader>
+      <DialogContent className="w-[calc(100%-2rem)] max-w-lg max-h-[calc(100dvh-2rem)] flex flex-col overflow-hidden rounded-xl p-4 sm:p-6">
+        <DialogHeader className="shrink-0 pr-6">
           <DialogTitle>Your focus insights</DialogTitle>
           <DialogDescription>
             {fmtFocus(totalMinutes)} focused in total · current streak {streak}d · longest {Math.max(longest, streak)}d
@@ -73,6 +76,13 @@ const InsightsDialog = () => {
           </DialogDescription>
         </DialogHeader>
 
+        <Tabs defaultValue="overview" className="flex min-h-0 flex-col gap-3">
+          <TabsList className="grid w-full shrink-0 grid-cols-3 rounded-xl">
+            <TabsTrigger value="overview" className="gap-2 rounded-lg"><BarChart3 size={15} /> Overview</TabsTrigger>
+            <TabsTrigger value="history" className="gap-2 rounded-lg"><History size={15} /> History</TabsTrigger>
+            <TabsTrigger value="reflection" className="gap-1 rounded-lg px-1"><CalendarDays size={15} /> Reflection</TabsTrigger>
+          </TabsList>
+          <TabsContent value="overview" className="mt-0 min-h-0 space-y-5 overflow-y-auto overscroll-contain pr-2 [scrollbar-width:thin] [scrollbar-color:hsl(var(--muted-foreground)/.25)_transparent]">
         <div>
           <p className="text-xs text-muted-foreground mb-2">Last 7 days (minutes)</p>
           <div className="h-36">
@@ -103,6 +113,14 @@ const InsightsDialog = () => {
         </div>
 
         <ShareCardPanel />
+          </TabsContent>
+          <TabsContent value="history" className="mt-0 min-h-0 overflow-y-auto overscroll-contain pr-2 [scrollbar-width:thin] [scrollbar-color:hsl(var(--muted-foreground)/.25)_transparent]">
+            <SessionHistory />
+          </TabsContent>
+          <TabsContent value="reflection" className="mt-0 min-h-0 overflow-y-auto overscroll-contain pr-2 [scrollbar-width:thin]">
+            <WeeklyReflection />
+          </TabsContent>
+        </Tabs>
       </DialogContent>
     </Dialog>
   );

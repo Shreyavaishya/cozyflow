@@ -367,7 +367,7 @@ export const useStore = create<StoreState>()(
       }),
     }),
     {
-      name: 'cozy-pomodoro-storage',
+      name: 'cozy-pomodoro-storage:guest',
       version: 8,
       migrate: (persistedState, version) => {
         const persisted = persistedState as LegacyPersisted | null;
@@ -426,3 +426,19 @@ export const useStore = create<StoreState>()(
     }
   )
 );
+// The old unscoped key is deliberately left untouched: its owner is unknown.
+export const profileStorageKey = (userId: string | null) =>
+  userId ? `cozy-pomodoro-storage:account:${userId}` : 'cozy-pomodoro-storage:guest';
+
+export const switchProfile = (userId: string | null) => {
+  const name = profileStorageKey(userId);
+  if (useStore.persist.getOptions().name === name) return;
+  const saved = localStorage.getItem(name);
+  // Reset all fields, including transient mixer and focus mode, before hydration.
+  useStore.persist.setOptions({ name });
+  useStore.setState(useStore.getInitialState(), true);
+  if (saved !== null) {
+    localStorage.setItem(name, saved);
+    void useStore.persist.rehydrate();
+  }
+};

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { render } from '@testing-library/react';
+import { render, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import Landing from '@/pages/Landing';
 import Index from '@/pages/Index';
@@ -24,7 +24,13 @@ describe('pages render without crashing', () => {
     expect(container.textContent).toContain('Pick your aesthetic');
     expect(container.textContent).toContain('Works in Notion');
   });
-  it('app', () => { const { container } = at(<Index />, '/app'); expect(container.textContent).toContain('Statistics'); });
+  it('app', async () => {
+  const { container } = at(<Index />, '/app');
+
+  await waitFor(() => {
+    expect(container.textContent).toContain('Statistics');
+  }, { timeout: 10000 });
+}, 15000);
   it('embed', () => { const { container } = at(<Embed />, '/embed?scene=sakura&theme=dark'); expect(container.textContent).toContain('Made with Cozy Flow'); });
   it('sponsor', () => { const { container } = at(<SponsorPage />, '/sponsor'); expect(container.textContent).toContain('Sponsor Cozy Flow'); });
   it.each([

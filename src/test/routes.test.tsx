@@ -39,10 +39,14 @@ describe('lazy routes', () => {
     ['/embed', 'Made with Cozy Flow'],
     ['/app', 'Statistics'],
   ])('%s loads and renders its content', async (path, expected) => {
-    const { container, unmount } = await open(path);
+  const { container, unmount } = await open(path);
+
+  await waitFor(() => {
     expect(container.textContent).toContain(expected);
-    unmount();
-  }, 20000);
+  }, { timeout: 10000 });
+
+  unmount();
+}, 30000);
 
   it('unknown addresses show the not-found page', async () => {
     const quiet = vi.spyOn(console, 'error').mockImplementation(() => {}); // that page logs the bad path on purpose

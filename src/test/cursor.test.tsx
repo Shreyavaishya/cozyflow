@@ -147,7 +147,7 @@ describe('saved settings migration', () => {
     const old = { ...useStore.getState().settings } as Record<string, unknown>;
     delete old.cursorGlow;
     old.cursorEnabled = true; // what every existing user had saved
-    localStorage.setItem('cozy-pomodoro-storage', JSON.stringify({ state: { settings: old }, version: 5 }));
+    localStorage.setItem('cozy-pomodoro-storage:guest', JSON.stringify({ state: { settings: old }, version: 5 }));
     await useStore.persist.rehydrate();
     const settings = useStore.getState().settings as unknown as Record<string, unknown>;
     expect(settings.cursorGlow).toBe(false);

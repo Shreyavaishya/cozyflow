@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
-import { useStore } from '@/store/useStore';
+import { useStore, switchProfile, profileStorageKey } from '@/store/useStore';
+import { useProStore } from '@/store/useProStore';
 import { mergeRemote, pickSyncable } from '@/lib/sync';
 
 export type SyncStatus = 'local' | 'syncing' | 'synced' | 'error';
@@ -10,62 +11,83 @@ export const useCloudSync = () => {
   const [session, setSession] = useState<Session | null>(null);
   const [status, setStatus] = useState<SyncStatus>('local');
   const [errorMsg, setErrorMsg] = useState('');
-  const [authReady, setAuthReady] = useState(!supabase); // true once we know whether someone is signed in
-  const ready = useRef(false);
-  const timer = useRef<ReturnType<typeof setTimeout>>();
+  const [authReady, setAuthReady] = useState(!supabase);
+  const userId = session?.user.id ?? null;
 
-  // Track auth session
   useEffect(() => {
-    if (!supabase) return;
-    supabase.auth.getSession().then(({ data }) => { setSession(data.session); setAuthReady(true); });
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => setSession(s));
-    return () => sub.subscription.unsubscribe();
+    if (!supabase) { switchProfile(null); return; }
+    let active = true;
+    let observed = false;
+    const apply = (s: Session | null) => {
+      if (!active) return;
+      const id = s?.user.id ?? null;
+      if (useStore.persist.getOptions().name !== profileStorageKey(id)) {
+        useProStore.getState().invalidate();
+        switchProfile(id);
+      }
+      setSession(s);
+      setAuthReady(true);
+    };
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, s) => {
+      observed = true;
+      apply(s);
+    });
+    supabase.auth.getSession().then(({ data, error }) => {
+      if (!observed) apply(error ? null : data.session);
+    }).catch(() => { if (!observed) apply(null); });
+    return () => { active = false; sub.subscription.unsubscribe(); };
   }, []);
 
-  // Pull + merge once per login, then push on changes (debounced)
   useEffect(() => {
-    if (!supabase || !session) {
-      ready.current = false;
-      setStatus('local');
-      return;
-    }
-    const userId = session.user.id;
+    setErrorMsg('');
+    if (!supabase || !authReady || !userId) { setStatus('local'); return; }
     let cancelled = false;
-
+    let ready = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let saving = false;
+    let dirty = false;
+    const current = () => !cancelled && useStore.persist.getOptions().name === profileStorageKey(userId);
     const push = async () => {
+      if (!current() || !ready) return;
+      if (saving) { dirty = true; return; }
+      saving = true;
+      dirty = false;
       setStatus('syncing');
-      const { error } = await supabase!.from('user_data').upsert({
-        user_id: userId,
-        data: pickSyncable(useStore.getState()),
-        updated_at: new Date().toISOString(),
-      });
-      if (error) console.error('[cloud sync] save failed:', error);
-      if (!cancelled) { setStatus(error ? 'error' : 'synced'); setErrorMsg(error ? error.message : ''); }
+      try {
+        const { error } = await supabase!.from('user_data').upsert({
+          user_id: userId, data: pickSyncable(useStore.getState()), updated_at: new Date().toISOString(),
+        });
+        if (current()) { setStatus(error ? 'error' : 'synced'); setErrorMsg(error?.message ?? ''); }
+      } catch (error) {
+        if (current()) { setStatus('error'); setErrorMsg(String(error)); }
+      } finally {
+        saving = false;
+        if (dirty && current()) void push();
+      }
     };
-
-    (async () => {
-      setStatus('syncing');
-      const { data, error } = await supabase!.from('user_data').select('data').eq('user_id', userId).maybeSingle();
-      if (cancelled) return;
-      if (error) { console.error('[cloud sync] load failed:', error); setErrorMsg(error.message); setStatus('error'); return; }
-      const merged = mergeRemote(pickSyncable(useStore.getState()), data?.data ?? null);
-      const before = useStore.getState();
-      useStore.setState(merged);
-      if (!before.isRunning && !before.recoveryPending && before.pausedTimeLeft === null) before.resetTimer();
-      document.documentElement.classList.toggle('dark', merged.theme === 'dark');
-      ready.current = true;
-      await push();
-    })();
-
     const unsub = useStore.subscribe((state, previous) => {
-      if (JSON.stringify(pickSyncable(state)) === JSON.stringify(pickSyncable(previous))) return;
-      if (!ready.current) return;
-      clearTimeout(timer.current);
-      timer.current = setTimeout(push, 1500);
+      if (!current() || !ready || JSON.stringify(pickSyncable(state)) === JSON.stringify(pickSyncable(previous))) return;
+      clearTimeout(timer);
+      timer = setTimeout(() => void push(), 1500);
     });
-
-    return () => { cancelled = true; ready.current = false; unsub(); clearTimeout(timer.current); };
-  }, [session]);
+    void (async () => {
+      setStatus('syncing');
+      try {
+        const { data, error } = await supabase!.from('user_data').select('data').eq('user_id', userId).maybeSingle();
+        if (!current()) return;
+        if (error) { setErrorMsg(error.message); setStatus('error'); return; }
+        const before = useStore.getState();
+        const merged = mergeRemote(pickSyncable(before), data?.data ?? null);
+        useStore.setState(merged);
+        if (!before.isRunning && !before.recoveryPending && before.pausedTimeLeft === null) before.resetTimer();
+        ready = true;
+        await push();
+      } catch (error) {
+        if (current()) { setStatus('error'); setErrorMsg(String(error)); }
+      }
+    })();
+    return () => { cancelled = true; ready = false; unsub(); clearTimeout(timer); };
+  }, [userId, authReady]);
 
   return { session, status, errorMsg, authReady };
 };

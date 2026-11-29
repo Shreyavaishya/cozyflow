@@ -154,7 +154,7 @@ describe('saved settings', () => {
   it('existing users get a 60 minute goal after the update', async () => {
     const old = { ...useStore.getState().settings } as Record<string, unknown>;
     delete old.dailyGoalMinutes;
-    localStorage.setItem('cozy-pomodoro-storage', JSON.stringify({ state: { settings: old }, version: 6 }));
+    localStorage.setItem('cozy-pomodoro-storage:guest', JSON.stringify({ state: { settings: old }, version: 6 }));
     await useStore.persist.rehydrate();
     expect(useStore.getState().settings.dailyGoalMinutes).toBe(60);
   });

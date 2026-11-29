@@ -31,12 +31,13 @@ const Index = () => {
   const { isPro, openUpgrade, load: loadPro } = useProStore();
   // Landing page "Get Pro" button links to /app?upgrade=1
   useEffect(() => {
+    if (!cloud.authReady) return;
     const q = new URLSearchParams(window.location.search);
     if (q.get('upgrade')) openUpgrade();
     const scene = q.get('scene');
     if (scene && SCENES.some(sc => sc.id === scene && !sc.pro)) useStore.getState().updateSettings({ scene: scene as SceneId });
-  }, [openUpgrade]); // store actions are stable, so this still runs once
-  useEffect(() => { if (cloud.authReady) loadPro(cloud.session?.user.id ?? null); }, [cloud.session, cloud.authReady, loadPro]);
+  }, [openUpgrade, cloud.authReady]); // store actions are stable, so this still runs once
+  useEffect(() => { if (cloud.authReady) loadPro(cloud.session?.user.id ?? null); }, [cloud.session?.user.id, cloud.authReady, loadPro]);
 
   // Apply theme on mount
   useEffect(() => {
@@ -52,8 +53,10 @@ const Index = () => {
     return () => window.removeEventListener('keydown', handler);
   }, [focusModeActive, setFocusMode]);
 
+  if (!cloud.authReady) return <div className="min-h-screen grid place-items-center" role="status">Loading your focus space...</div>;
+
   return (
-    <div className={`relative min-h-screen flex flex-col overflow-hidden ${focusModeActive ? "focus-space" : ""}`}>
+    <div key={cloud.session?.user.id ?? "guest"} className={`relative min-h-screen flex flex-col overflow-hidden ${focusModeActive ? "focus-space" : ""}`}>
       <SceneBackground />
       <CustomCursor />
 

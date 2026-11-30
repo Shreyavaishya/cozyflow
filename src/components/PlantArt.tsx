@@ -1,6 +1,6 @@
 import type { PlantId } from '@/lib/garden';
 
-export function PlantArt({ plant, stage = 'Mature', className = '' }: { plant: PlantId; stage?: string; className?: string }) {
+export function PlantArt({ plant, stage = 'Mature', className = '', potColor = '#bd8065' }: { plant: PlantId; stage?: string; className?: string; potColor?: string }) {
   const leaves = stage === 'Seed' ? 0 : stage === 'Sprout' ? 2 : stage === 'Sapling' ? 4 : 7;
   const colors: Record<PlantId, string[]> = {
     monstera: ['#477653','#75a06b'], succulent: ['#71998a','#a3bca1'],
@@ -25,7 +25,7 @@ export function PlantArt({ plant, stage = 'Mature', className = '' }: { plant: P
         })}
       </g>}
     <ellipse cx="60" cy="91" rx="27" ry="6" fill="#80634e"/>
-    <path d="M34 92 L41 116 Q60 123 79 116 L86 92Z" fill="#bd8065"/>
-    <rect x="31" y="89" width="58" height="9" rx="3" fill="#d29a7c"/>
+    <path d="M34 92 L41 116 Q60 123 79 116 L86 92Z" fill={potColor}/>
+    <rect x="31" y="89" width="58" height="9" rx="3" fill={potColor} stroke="white" strokeOpacity=".2"/>
   </svg>;
 }

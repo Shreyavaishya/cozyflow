@@ -1,3 +1,4 @@
+import { POTS, ENVIRONMENTS, type GardenDecor } from '@/lib/gardenDecor';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { gardenProgress, PLANTS, type GardenChoices, type PlantId } from '@/lib/garden';
@@ -66,6 +67,8 @@ export interface FocusSession { id: string; endedAt: number; seconds: number; st
 interface StoreState {
   focusHistory: FocusSession[];
   gardenChoices: GardenChoices;
+  gardenDecor: GardenDecor;
+  setGardenDecor: (key: string, value: string) => void;
   choosePlant: (plant: PlantId) => void;
   // Theme
   theme: 'light' | 'dark';
@@ -350,6 +353,23 @@ export const useStore = create<StoreState>()(
       // Stats
       focusHistory: [],
       gardenChoices: {},
+      gardenDecor: {},
+      setGardenDecor: (key, value) => set(s => {
+        const { mature } = gardenProgress(s.focusHistory);
+        const pro = useProStore.getState().isPro;
+        const match = /^(name|pot):(\d+)$/.exec(key);
+        if (match) {
+          const slot = Number(match[2]);
+          if (!Number.isSafeInteger(slot) || slot > mature) return s;
+          if (match[1] === 'name') value = value.trim().slice(0, 40);
+          else if (!POTS.some(p => p.id === value && (!p.pro || pro))) return s;
+        } else if (key === 'environment') {
+          if (!ENVIRONMENTS.some(e => e.id === value && (!e.pro || pro))) return s;
+        } else if (key === 'favorite') {
+          if (value !== '' && (!/^\d+$/.test(value) || Number(value) >= mature)) return s;
+        } else return s;
+        return { gardenDecor: { ...s.gardenDecor, [key]: { value, updatedAt: Math.max(Date.now(), (s.gardenDecor[key]?.updatedAt ?? 0) + 1) } } };
+      }),
       choosePlant: (plant) => set(s => {
         const { mature, progress } = gardenProgress(s.focusHistory);
         const variety = PLANTS.find(p => p.id === plant);
@@ -462,6 +482,7 @@ export const useStore = create<StoreState>()(
         stats: state.stats,
         focusHistory: state.focusHistory,
         gardenChoices: state.gardenChoices,
+        gardenDecor: state.gardenDecor,
         notes: state.notes,
         deletedNoteIds: state.deletedNoteIds,
         tasks: state.tasks,

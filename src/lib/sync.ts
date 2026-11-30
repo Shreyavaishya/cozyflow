@@ -1,3 +1,4 @@
+import { mergeGardenDecor } from '@/lib/gardenDecor';
 import { mergeGardenChoices } from '@/lib/garden';
 import { useStore, SessionRecord, Task, Countdown } from '@/store/useStore';
 
@@ -7,6 +8,7 @@ export const pickSyncable = (s: ReturnType<typeof useStore.getState>) => ({
   stats: s.stats,
   focusHistory: s.focusHistory,
   gardenChoices: s.gardenChoices,
+  gardenDecor: s.gardenDecor,
   notes: s.notes,
   deletedNoteIds: s.deletedNoteIds,
   tasks: s.tasks,
@@ -63,6 +65,7 @@ export const mergeRemote = (local: SyncData, remote: Partial<SyncData> | null): 
   const tasks = mergeTasks(local.tasks, remote.tasks).filter(t => !deletedTaskIds.includes(t.id));
   const active = remote.activeTaskId ?? local.activeTaskId;
   return {
+    gardenDecor: mergeGardenDecor(local.gardenDecor, remote.gardenDecor),
     gardenChoices: mergeGardenChoices(local.gardenChoices, remote.gardenChoices),
     focusHistory: [...new Map([...local.focusHistory, ...(remote.focusHistory ?? [])].map(r => [r.id, r])).values()].sort((a,b) => a.endedAt - b.endedAt),
     notes, deletedNoteIds, deletedTaskIds, deletedCountdownIds,

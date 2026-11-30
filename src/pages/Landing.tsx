@@ -1,12 +1,10 @@
 import { useShallow } from "zustand/react/shallow";
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { motion, useReducedMotion } from 'framer-motion';
 import {
   Timer, Headphones, ListTodo, Flame, Trophy, Hourglass, Palette, Share2, Check, Menu, X, Moon, Sun, ArrowRight, Sprout, History, NotebookPen, CalendarDays,
 } from 'lucide-react';
 import { PlantArt } from '@/components/PlantArt';
-import SceneBackground from '@/components/SceneBackground';
 import { useStore } from '@/store/useStore';
 import { PLANS, PRO_FEATURES } from '@/lib/plans';
 import { SCENES } from '@/lib/scenes';
@@ -67,12 +65,6 @@ const FAQ = [
   { q: 'Can I change the timer lengths?', a: 'Yes. Tap a preset or type any number of minutes under the timer, for focus, short break or long break.' },
 ];
 
-const fade = {
-  initial: { opacity: 0, y: 24 },
-  whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, margin: '-60px' },
-  transition: { duration: 0.5 },
-};
 
 /* ---------- Navbar ---------- */
 const Navbar = () => {
@@ -122,11 +114,16 @@ const Navbar = () => {
 
 /* ---------- Hero preview (live fake timer) ---------- */
 const HeroPreview = () => {
-  const reduceMotion = useReducedMotion();
+  const preview = useRef<HTMLDivElement>(null);
   const [left, setLeft] = useState(25 * 60 - 7);
   useEffect(() => {
-    const id = setInterval(() => setLeft(l => (l <= 1 ? 25 * 60 : l - 1)), 1000);
-    return () => clearInterval(id);
+    let visible = false;
+    const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; });
+    if (preview.current) observer.observe(preview.current);
+    const id = setInterval(() => {
+      if (visible && !document.hidden) setLeft(l => (l <= 1 ? 25 * 60 : l - 1));
+    }, 1000);
+    return () => { clearInterval(id); observer.disconnect(); };
   }, []);
   const mm = String(Math.floor(left / 60)).padStart(2, '0');
   const ss = String(left % 60).padStart(2, '0');
@@ -135,7 +132,7 @@ const HeroPreview = () => {
   const heat = [0, 1, 3, 2, 0, 4, 2, 1, 3, 4, 2, 0, 3, 4, 4, 1, 2, 3, 0, 2, 4, 3, 1, 2, 3, 4, 2, 3];
 
   return (
-    <div className="relative mx-auto w-full max-w-md">
+    <div ref={preview} className="relative mx-auto w-full max-w-md">
       <div className="glass-panel rounded-3xl p-6 shadow-xl">
         <div className="flex justify-center gap-1 rounded-xl bg-muted/60 p-1 w-fit mx-auto text-xs">
           <span className="px-3 py-1.5 rounded-lg bg-primary text-primary-foreground">Focus</span>
@@ -160,17 +157,17 @@ const HeroPreview = () => {
         </div>
       </div>
 
-      <motion.div
-        className="glass-panel rounded-2xl px-4 py-3 absolute -left-4 sm:-left-14 top-10 shadow-lg hidden xl:block"
-        animate={reduceMotion ? { y: 0 } : { y: [0, -8, 0] }} transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
+      <div
+        className="glass-panel rounded-2xl px-4 py-3 absolute -left-4 sm:-left-14 top-10 shadow-lg hidden xl:block landing-float-1"
+        
       >
         <p className="text-xs text-muted-foreground">Sample streak</p>
         <p className="font-serif text-2xl timer-digits">🔥 12 days</p>
-      </motion.div>
+      </div>
 
-      <motion.div
-        className="glass-panel rounded-2xl p-3 absolute -right-4 sm:-right-14 bottom-24 shadow-lg hidden xl:block"
-        animate={reduceMotion ? { y: 0 } : { y: [0, 8, 0] }} transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
+      <div
+        className="glass-panel rounded-2xl p-3 absolute -right-4 sm:-right-14 bottom-24 shadow-lg hidden xl:block landing-float-2"
+        
       >
         <div className="grid grid-cols-7 gap-1">
           {heat.map((n, i) => (
@@ -178,18 +175,18 @@ const HeroPreview = () => {
           ))}
         </div>
         <p className="text-[10px] text-muted-foreground mt-2">Sample heatmap</p>
-      </motion.div>
+      </div>
 
-      <motion.div
-        className="glass-panel rounded-2xl px-3 py-2 absolute -right-2 sm:-right-10 -top-4 shadow-md hidden xl:flex items-center gap-2 text-xs"
-        animate={reduceMotion ? { y: 0 } : { y: [0, -6, 0] }} transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
+      <div
+        className="glass-panel rounded-2xl px-3 py-2 absolute -right-2 sm:-right-10 -top-4 shadow-md hidden xl:flex items-center gap-2 text-xs landing-float-3"
+        
       >
         <PlantArt plant="monstera" stage="Sapling" className="h-10 w-10 shrink-0" />
         <div>
           <p className="text-muted-foreground">Focus garden</p>
           <p className="font-medium">Sample sapling</p>
         </div>
-      </motion.div>
+      </div>
     </div>
   );
 };
@@ -225,11 +222,11 @@ const ColorShowcase = () => {
   const color = (v: string) => `hsl(${v})`;
   return (
     <section id="color-themes" className="scroll-mt-24 max-w-6xl mx-auto px-6 pt-10 pb-16">
-      <motion.div {...fade} className="text-center max-w-2xl mx-auto mb-10">
+      <div className="text-center max-w-2xl mx-auto mb-10">
         <p className="text-xs uppercase tracking-widest text-primary">Color themes</p>
         <h2 className="mt-3 font-serif text-3xl md:text-4xl font-semibold">Find your palette</h2>
         <p className="mt-3 text-muted-foreground">Explore four palettes below. Try premium themes for 30 seconds in the app settings.</p>
-      </motion.div>
+      </div>
       <div className="grid lg:grid-cols-2 gap-5 items-stretch">
         <div className="rounded-3xl p-5 sm:p-8 border border-border transition-colors duration-300 motion-reduce:transition-none" style={{background: color(t.bg), color: color(t.ink)}}>
           <div className="flex justify-between items-center text-sm mb-5"><span>Cozy Flow · Demo</span><span>{t.name}</span></div>
@@ -261,6 +258,7 @@ const ColorShowcase = () => {
 const Landing = () => {
   const { theme } = useStore(useShallow(s => ({ theme: s.theme })));
   const navigate = useNavigate();
+  const intensity = useStore(s => s.settings.backgroundIntensity);
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark');
@@ -295,13 +293,13 @@ const Landing = () => {
   };
 
   return (
-    <div className="relative min-h-screen text-foreground" onPointerOver={warmApp} onFocus={warmApp} onTouchStart={warmApp}>
-      <SceneBackground />
+    <div className="landing-page relative min-h-screen text-foreground" onPointerOver={warmApp} onFocus={warmApp} onTouchStart={warmApp}>
+      <div aria-hidden="true" className="landing-backdrop" style={{ opacity: intensity }} />
       <Navbar />
 
       {/* Hero */}
       <section className="max-w-6xl mx-auto px-6 pt-28 sm:pt-36 pb-16 sm:pb-24 grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="text-center lg:text-left">
+        <div className="text-center lg:text-left">
           <span className="inline-block glass-panel rounded-full px-3 py-1 text-xs text-muted-foreground mb-5">
             Your little corner of calm · Free to start
           </span>
@@ -321,24 +319,24 @@ const Landing = () => {
           </div>
           <p className="mt-4 text-xs text-muted-foreground">No account needed. Works right in your browser.</p>
           <div><SocialProof /></div>
-        </motion.div>
+        </div>
         <HeroPreview />
       </section>
 
 
       {/* Features */}
       <section id="features" className="scroll-mt-24 max-w-6xl mx-auto px-6 py-20">
-        <motion.div {...fade} className="text-center max-w-2xl mx-auto mb-12">
+        <div className="text-center max-w-2xl mx-auto mb-12">
           <h2 className="font-serif text-3xl md:text-4xl font-semibold">Everything you need to stay consistent</h2>
           <p className="mt-3 text-muted-foreground">Simple on the surface, with the details that keep you coming back.</p>
-        </motion.div>
+        </div>
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {FEATURES.map(({ icon: Icon, title, text }, i) => (
-            <motion.div key={title} {...fade} transition={{ duration: 0.5, delay: (i % 4) * 0.06 }} className="glass-panel rounded-2xl p-5">
+          {FEATURES.map(({ icon: Icon, title, text }) => (
+            <div key={title} className="glass-panel rounded-2xl p-5">
               <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-primary/15 text-primary mb-4"><Icon size={20} /></span>
               <h3 className="font-serif text-lg font-semibold">{title}</h3>
               <p className="mt-1.5 text-sm text-muted-foreground">{text}</p>
-            </motion.div>
+            </div>
           ))}
         </div>
       </section>
@@ -347,14 +345,14 @@ const Landing = () => {
       {/* Aesthetic scenes */}
       <section id="personalize" className="scroll-mt-24 max-w-6xl mx-auto px-6 pt-16 pb-8">
         <div id="themes" className="scroll-mt-24" />
-        <motion.div {...fade} className="text-center max-w-2xl mx-auto mb-12">
+        <div className="text-center max-w-2xl mx-auto mb-12">
           <h2 className="font-serif text-3xl md:text-4xl font-semibold">Make it your space</h2>
           <p className="mt-2 text-xs uppercase tracking-widest text-primary">Ambient scenes</p>
           <p className="mt-3 text-muted-foreground">Choose an ambient scene for your surroundings, then a color theme for your interface. Falling petals, warm firelight and twinkling stars set the mood.</p>
-        </motion.div>
+        </div>
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-          {SCENES.filter(sc => sc.id !== 'default').map((sc, i) => (
-            <motion.div key={sc.id} {...fade} transition={{ duration: 0.5, delay: (i % 4) * 0.06 }}>
+          {SCENES.filter(sc => sc.id !== 'default').map((sc) => (
+            <div key={sc.id}>
               <Link
                 to={sc.pro ? '/app?upgrade=1' : `/app?scene=${sc.id}`}
                 className="group relative block h-36 rounded-2xl overflow-hidden border border-border/50 shadow-sm"
@@ -364,12 +362,12 @@ const Landing = () => {
                   {sc.particles && Array.from({ length: 7 }, (_, j) => <span key={j} className="landing-scene-detail absolute" style={{ left: `${12 + j * 12}%`, top: `${15 + (j * 23) % 55}%`, animationDelay: `${-j * .7}s`, color: sc.particles === 'petals' ? '#d45b89' : sc.particles === 'leaves' ? '#a75a25' : '#fff8cf' }}>{sc.particles === 'petals' ? '✿' : sc.particles === 'leaves' ? '◆' : '✦'}</span>)}
                 </div>
                 <span className="absolute left-3 top-3 rounded-lg bg-black/60 px-2 py-1 font-serif text-xl timer-digits text-white">25:00</span>
-                <span className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-black/65 px-3 py-2 text-sm text-white backdrop-blur-sm">
+                <span className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-black/65 px-3 py-2 text-sm text-white">
                   {sc.label}
                   {sc.pro ? <span className="text-[10px] rounded-full bg-white/25 px-2 py-0.5">Pro</span> : <span className="text-[10px] opacity-80 group-hover:opacity-100">Try it →</span>}
                 </span>
               </Link>
-            </motion.div>
+            </div>
           ))}
         </div>
       </section>
@@ -393,21 +391,21 @@ const Landing = () => {
 
       {/* Pricing */}
       <section id="pricing" className="scroll-mt-24 max-w-4xl mx-auto px-6 py-20">
-        <motion.div {...fade} className="text-center mb-12">
+        <div className="text-center mb-12">
           <h2 className="font-serif text-3xl md:text-4xl font-semibold">Simple pricing</h2>
           <p className="mt-3 text-muted-foreground">Start free. Upgrade when you want more. No auto-renewal.</p>
-        </motion.div>
+        </div>
         <div className="grid md:grid-cols-2 gap-5">
-          <motion.div {...fade} className="glass-panel rounded-3xl p-7 flex flex-col">
+          <div className="glass-panel rounded-3xl p-7 flex flex-col">
             <h3 className="font-serif text-xl font-semibold">Free</h3>
             <p className="mt-2 font-serif text-4xl timer-digits">₹0</p>
             <ul className="mt-5 space-y-2.5 text-sm flex-1">
               {FREE_FEATURES.map(f => <li key={f} className="flex gap-2"><Check size={16} className="text-primary shrink-0 mt-0.5" />{f}</li>)}
             </ul>
             <Link to="/app" className="mt-7 inline-flex justify-center rounded-xl bg-muted px-5 py-3 text-sm font-medium hover:bg-muted/70">Start free</Link>
-          </motion.div>
+          </div>
 
-          <motion.div {...fade} transition={{ duration: 0.5, delay: 0.08 }} className="glass-panel rounded-3xl p-7 flex flex-col ring-2 ring-primary/50 relative">
+          <div className="glass-panel rounded-3xl p-7 flex flex-col ring-2 ring-primary/50 relative">
             <span className="absolute -top-3 left-7 rounded-full bg-primary text-primary-foreground text-xs px-3 py-1">Full experience</span>
             <h3 className="font-serif text-xl font-semibold">Pro</h3>
             <p className="mt-2 font-serif text-4xl timer-digits">₹{PLANS.monthly.price}<span className="text-base font-normal text-muted-foreground">/month</span></p>
@@ -419,13 +417,13 @@ const Landing = () => {
               {PRO_FEATURES.map(f => <li key={f} className="flex gap-2"><Check size={16} className="text-primary shrink-0 mt-0.5" />{f}</li>)}
             </ul>
             <Link to="/app?upgrade=1" className="mt-7 inline-flex justify-center rounded-xl bg-primary text-primary-foreground px-5 py-3 text-sm font-medium hover:opacity-90">Get Pro</Link>
-          </motion.div>
+          </div>
         </div>
       </section>
 
       {/* FAQ */}
       <section id="faq" className="scroll-mt-24 max-w-2xl mx-auto px-6 py-20">
-        <motion.h2 {...fade} className="font-serif text-3xl md:text-4xl font-semibold text-center mb-10">Questions</motion.h2>
+        <h2 className="font-serif text-3xl md:text-4xl font-semibold text-center mb-10">Questions</h2>
         <div className="space-y-3">
           {FAQ.map(({ q, a }) => (
             <details key={q} className="group glass-panel rounded-2xl px-5 py-4">
@@ -441,13 +439,13 @@ const Landing = () => {
 
       {/* Final CTA */}
       <section className="max-w-4xl mx-auto px-6 pb-24">
-        <motion.div {...fade} className="glass-panel rounded-3xl px-8 py-14 text-center">
+        <div className="glass-panel rounded-3xl px-8 py-14 text-center">
           <h2 className="font-serif text-3xl md:text-4xl font-semibold">Ready for your first session?</h2>
           <p className="mt-3 text-muted-foreground">Open the timer and start. It takes less than five seconds.</p>
           <Link to="/app" className="mt-7 inline-flex items-center gap-2 rounded-xl bg-primary text-primary-foreground px-7 py-3 font-medium hover:opacity-90">
             Start focusing <ArrowRight size={16} />
           </Link>
-        </motion.div>
+        </div>
       </section>
 
       {/* Footer */}

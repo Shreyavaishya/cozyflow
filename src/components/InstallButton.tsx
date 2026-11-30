@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { motion } from 'framer-motion';
 import { Download, Share } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { isIOS, isStandalone, promptInstall, useInstall } from '@/lib/install';
@@ -22,16 +21,16 @@ const InstallButton = () => {
 
   return (
     <>
-      <motion.button
+      <button
         onClick={onClick}
         className="p-2 rounded-xl glass-panel text-muted-foreground hover:text-foreground"
-        whileHover={{ scale: 1.08 }}
-        whileTap={{ scale: 0.92 }}
+
+
         title="Install app"
         aria-label="Install app"
       >
         <Download size={18} />
-      </motion.button>
+      </button>
 
       <Dialog open={help} onOpenChange={setHelp}>
         <DialogContent className="max-w-sm">

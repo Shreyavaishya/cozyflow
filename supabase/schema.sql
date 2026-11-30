@@ -78,9 +78,27 @@ create table if not exists public.sponsor_events (
   created_at timestamptz not null default now()
 );
 alter table public.sponsor_events enable row level security;
-drop policy if exists "anyone can log events" on public.sponsor_events;
-create policy "anyone can log events" on public.sponsor_events
-  for insert to anon, authenticated with check (true);
+drop policy if exists "anyone can log events"
+on public.sponsor_events;
+
+drop policy if exists "log active sponsor events"
+on public.sponsor_events;
+
+create policy "log active sponsor events"
+on public.sponsor_events
+for insert to anon, authenticated
+with check (
+    event in ('impression', 'click')
+    and created_at = now()
+    and exists (
+        select 1
+        from public.sponsors as s
+        where s.id = sponsor_events.sponsor_id
+        and s.active = true
+        and (s.starts_at is null or s.starts_at <= now())
+        and (s.ends_at is null or s.ends_at > now())
+    )
+);
 -- no select policy: only you can read events (dashboard / service role)
 
 -- Public numbers for the /sponsor page (aggregates only, no personal data)

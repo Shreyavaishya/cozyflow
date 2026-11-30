@@ -13,3 +13,26 @@
 .landing-scene-detail { font-size: 12px; animation: landing-scene-float 5s ease-in-out infinite alternate; }
 @keyframes landing-scene-float { from { transform: translateY(-4px); opacity: .55; } to { transform: translateY(8px); opacity: .95; } }
 @media (prefers-reduced-motion: reduce) { .landing-scene-detail { animation: none; } }
+
+/* Static soft gradients avoid repainting large blurred moving layers. */
+.landing-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -10;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 330px 330px at 35% 35%, hsl(var(--blob-1) / .35), transparent 100%),
+    radial-gradient(ellipse 280px 280px at 78% 65%, hsl(var(--blob-2) / .3), transparent 100%),
+    radial-gradient(ellipse 250px 250px at 52% 85%, hsl(var(--blob-3) / .25), transparent 100%);
+}
+.landing-page .glass-panel, .landing-page .landing-nav {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+@media (min-width: 1280px) and (prefers-reduced-motion: no-preference) {
+  .landing-float-1 { animation: landing-card-float 6s ease-in-out infinite; }
+  .landing-float-2 { animation: landing-card-float 7s ease-in-out infinite reverse; }
+  .landing-float-3 { animation: landing-card-float 8s ease-in-out infinite; }
+}
+@keyframes landing-card-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@media (max-width: 1023px) { .landing-scene-detail { animation: none; } }

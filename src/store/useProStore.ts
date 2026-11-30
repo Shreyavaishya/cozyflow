@@ -1,6 +1,9 @@
 import { create } from 'zustand';
 
 let generation = 0;
+let expiryTimer: ReturnType<typeof setTimeout> | undefined;
+const clearExpiry = () => { clearTimeout(expiryTimer); expiryTimer = undefined; };
+
 
 interface ProState {
   invalidate: () => void;
@@ -24,19 +27,35 @@ export const useProStore = create<ProState>((set) => ({
   openUpgrade: () => set({ upgradeOpen: true }),
   closeUpgrade: () => set({ upgradeOpen: false }),
   setUpgradeOpen: (o) => set({ upgradeOpen: o }),
-  invalidate: () => { generation++; set({ isPro: false, loaded: false, proUntil: null, lifetime: false }); },
+  invalidate: () => { generation++; clearExpiry(); set({ upgradeOpen: false, isPro: false, loaded: false, proUntil: null, lifetime: false }); },
   load: async (userId) => {
     const request = ++generation;
+    clearExpiry();
     set({ isPro: false, loaded: false, proUntil: null, lifetime: false });
     if (!userId) return set({ isPro: false, proUntil: null, lifetime: false, loaded: true });
-    // Imported on demand so pages that never sign anyone in do not download the Supabase library.
-    const { supabase } = await import('@/lib/supabase');
-    if (request !== generation) return;
-    if (!supabase) return set({ isPro: false, proUntil: null, lifetime: false, loaded: true });
-    const { data } = await supabase.from('subscriptions').select('pro_until, lifetime').eq('user_id', userId).maybeSingle();
-    if (request !== generation) return;
-    const lifetime = !!data?.lifetime;
-    const active = lifetime || (!!data?.pro_until && new Date(data.pro_until) > new Date());
-    set({ isPro: active, proUntil: data?.pro_until ?? null, lifetime, loaded: true });
+    try {
+      // Imported on demand so public pages need not download Supabase.
+      const { supabase } = await import('@/lib/supabase');
+      if (request !== generation) return;
+      if (!supabase) return set({ loaded: true });
+      const { data, error } = await supabase.from('subscriptions').select('pro_until, lifetime').eq('user_id', userId).maybeSingle();
+      if (request !== generation) return;
+      if (error) throw error;
+      const lifetime = data?.lifetime === true;
+      const expiry = Date.parse(data?.pro_until ?? '');
+      const active = lifetime || expiry > Date.now();
+      set({ isPro: active, proUntil: data?.pro_until ?? null, lifetime, loaded: true });
+      if (active && !lifetime) {
+        const check = () => {
+          if (request !== generation) return;
+          const remaining = expiry - Date.now();
+          if (remaining <= 0) set({ isPro: false });
+          else expiryTimer = setTimeout(check, Math.min(remaining, 2147483647));
+        };
+        check();
+      }
+    } catch {
+      if (request === generation) set({ isPro: false, proUntil: null, lifetime: false, loaded: true });
+    }
   },
 }));

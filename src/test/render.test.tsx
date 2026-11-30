@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+﻿import { describe, expect, it } from 'vitest';
 import { render, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import Landing from '@/pages/Landing';
@@ -21,8 +21,8 @@ describe('pages render without crashing', () => {
   it('landing', () => {
     const { container } = at(<Landing />);
     expect(container.textContent).toContain('Focus that feels');
-    expect(container.textContent).toContain('Pick your aesthetic');
-    expect(container.textContent).toContain('Works in Notion');
+    expect(container.textContent).toContain('Make it your space');
+    expect(container.textContent).toContain('Notion embed');
   });
   it('app', async () => {
   const { container } = at(<Index />, '/app');
@@ -56,3 +56,4 @@ describe('pages render without crashing', () => {
     }
   });
 });
+

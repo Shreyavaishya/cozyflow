@@ -1,4 +1,4 @@
-import { render, waitFor } from '@testing-library/react';
+﻿import { render, waitFor } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import App from '@/App';
 
@@ -30,7 +30,7 @@ describe('lazy routes', () => {
   });
 
   it.each([
-    ['/', 'Pick your aesthetic'],
+    ['/', 'Make it your space'],
     ['/privacy', 'Privacy Policy'],
     ['/terms', 'Terms of Service'],
     ['/refund', 'Refund and Cancellation Policy'],

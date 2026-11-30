@@ -180,12 +180,14 @@ const HeroPreview = () => {
       </motion.div>
 
       <motion.div
-        className="glass-panel rounded-2xl px-4 py-3 absolute -right-2 sm:-right-10 -top-4 shadow-lg hidden xl:block text-xs"
+        className="glass-panel rounded-2xl px-3 py-2 absolute -right-2 sm:-right-10 -top-4 shadow-md hidden xl:flex items-center gap-2 text-xs"
         animate={reduceMotion ? { y: 0 } : { y: [0, -6, 0] }} transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
       >
-        <p className="text-muted-foreground">Your focus garden</p>
-        <PlantArt plant="monstera" stage="Sapling" className="mx-auto h-20 w-20" />
-        <p className="text-center font-medium">Sample sapling</p>
+        <PlantArt plant="monstera" stage="Sapling" className="h-10 w-10 shrink-0" />
+        <div>
+          <p className="text-muted-foreground">Focus garden</p>
+          <p className="font-medium">Sample sapling</p>
+        </div>
       </motion.div>
     </div>
   );
@@ -200,8 +202,8 @@ const EmbedLink = () => {
     try { await navigator.clipboard.writeText(link); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { /* ignore */ }
   };
   return (
-    <div className="mt-6 mx-auto max-w-xl flex items-center gap-2 rounded-xl bg-muted/60 pl-4 pr-1.5 py-1.5">
-      <code className="flex-1 truncate text-left text-xs sm:text-sm text-muted-foreground">{link}</code>
+    <div className="mt-3 flex min-w-0 items-center gap-2 rounded-xl bg-muted/60 pl-3 pr-1.5 py-1.5">
+      <code className="min-w-0 flex-1 truncate text-left text-xs sm:text-sm text-muted-foreground">{link}</code>
       <button onClick={copy} className="shrink-0 rounded-lg bg-primary text-primary-foreground text-sm px-4 py-2">
         {copied ? 'Copied' : 'Copy'}
       </button>
@@ -388,17 +390,6 @@ const Landing = () => {
         </div>
       </section>
 
-      {/* Embed */}
-      <section id="embed" className="scroll-mt-24 max-w-3xl mx-auto px-6 py-16">
-        <motion.div {...fade} className="glass-panel rounded-3xl p-8 text-center">
-          <h2 className="font-serif text-2xl md:text-3xl font-semibold">Works in Notion</h2>
-          <p className="mt-3 text-muted-foreground text-sm max-w-xl mx-auto">
-            Paste this link into any Notion page and choose "Create embed". You get the full timer with your chosen scene, right in your workspace or on a second screen.
-          </p>
-          <EmbedLink />
-        </motion.div>
-      </section>
-
       {/* Pricing */}
       <section id="pricing" className="scroll-mt-24 max-w-4xl mx-auto px-6 py-20">
         <motion.div {...fade} className="text-center mb-12">
@@ -498,6 +489,13 @@ const Landing = () => {
                           <Link to="/contact" className="text-muted-foreground hover:text-foreground">Contact</Link>
                         </div>
                       </div>
+                    </div>
+                    <div id="embed" className="scroll-mt-24 max-w-6xl mx-auto px-6 pb-6">
+                      <details className="max-w-md text-sm text-muted-foreground">
+                        <summary className="cursor-pointer hover:text-foreground">Notion embed</summary>
+                        <p className="mt-2">Copy this link into a Notion page and choose Create embed to use the focus timer there.</p>
+                        <EmbedLink />
+                      </details>
                     </div>
                     <p className="text-center text-xs text-muted-foreground pb-8">© {new Date().getFullYear()} Cozy Flow</p>
                   </footer>

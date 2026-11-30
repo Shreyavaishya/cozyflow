@@ -38,11 +38,13 @@ process.env.RAZORPAY_KEY_SECRET = SECRET;
 
 const sign = (o: string, p: string) => crypto.createHmac('sha256', SECRET).update(`${o}|${p}`).digest('hex');
 const mkRes = () => { const r: any = { code: 0, body: null }; r.status = (c: number) => { r.code = c; return r; }; r.json = (b: any) => { r.body = b; return r; }; return r; };
-const mockOrder = (o: any) => { (globalThis as any).fetch = vi.fn(async () => ({ ok: true, json: async () => o })); };
+const mockOrder = (o: any, paymentOverrides = {}) => {
+  (globalThis as any).fetch = vi.fn(async (url: string) => ({ ok: true, json: async () => url.includes('/payments/') ? { id: 'pay_1', order_id: o.id, status: 'captured', currency: 'INR', amount: o.amount, amount_refunded: 0, ...paymentOverrides } : o }));
+};
 const body = (orderId = 'order_1', paymentId = 'pay_1', sig?: string) => ({
   method: 'POST', headers: {}, body: { razorpay_order_id: orderId, razorpay_payment_id: paymentId, razorpay_signature: sig ?? sign(orderId, paymentId) },
 });
-const paidOrder = (plan: string, amount: number, user = 'u1') => ({ id: 'order_1', status: 'paid', amount, amount_paid: amount, notes: { user_id: user, plan } });
+const paidOrder = (plan: string, amount: number, user = 'u1') => ({ id: 'order_1', status: 'paid', currency: 'INR', amount, amount_paid: amount, notes: { user_id: user, plan } });
 const days = (iso: string) => Math.round((new Date(iso).getTime() - Date.now()) / 86400000);
 
 beforeEach(() => { state.payments.clear(); state.subs.clear(); state.user = { id: 'u1' }; state.failRpc = false; });
@@ -141,5 +143,26 @@ describe('create-order', () => {
     const res = mkRes();
     await createOrder({ method: 'POST', headers: {}, body: { plan: 'free-forever' } } as any, res);
     expect(res.code).toBe(400);
+  });
+});
+
+ describe('payment verification hardening', () => {
+  it.each([{ status: 'authorized' }, { currency: 'USD' }, { order_id: 'order_other' }, { amount: 1 }, { amount_refunded: 4900 }])('rejects invalid payment %j', async (override) => {
+    mockOrder(paidOrder('monthly', 4900), override);
+    const res = mkRes(); await verify(body() as any, res);
+    expect(res.code).toBe(402); expect(state.payments.size).toBe(0);
+  });
+  it('rejects malformed unicode signature', async () => {
+    const res = mkRes(); await verify(body('order_1', 'pay_1', 'é'.repeat(64)) as any, res);
+    expect(res.code).toBe(400);
+  });
+  it('rejects inherited plan names', async () => {
+    const res = mkRes(); await createOrder({ method: 'POST', body: { plan: 'constructor' } } as any, res);
+    expect(res.code).toBe(400);
+  });
+  it('handles provider network failure', async () => {
+    globalThis.fetch = vi.fn().mockRejectedValue(new Error('network'));
+    const res = mkRes(); await verify(body() as any, res);
+    expect(res.code).toBe(502); expect(state.payments.size).toBe(0);
   });
 });

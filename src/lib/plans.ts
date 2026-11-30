@@ -1,7 +1,7 @@
 export type PlanId = 'monthly' | 'yearly' | 'lifetime';
 
 export const PLANS: Record<PlanId, { label: string; price: number; period: string; blurb: string }> = {
-  monthly:  { label: 'Monthly',  price: 49,  period: '/month', blurb: 'Cancel anytime, no auto-renew' },
+  monthly:  { label: 'Monthly',  price: 49,  period: '/month', blurb: '30 days of Pro · No auto-renewal' },
   yearly:   { label: 'Yearly',   price: 399, period: '/year',  blurb: 'Save 32% · about ₹33/month' },
   lifetime: { label: 'Lifetime', price: 799, period: ' once',  blurb: 'Pay once, Pro forever' },
 };

@@ -29,8 +29,8 @@ const sign = (raw: string, secret = SECRET) => crypto.createHmac('sha256', secre
 const event = (over: any = {}) => JSON.stringify({
   event: 'order.paid',
   payload: {
-    order: { entity: { id: 'order_1', amount_paid: 4900, notes: { user_id: 'u1', plan: 'monthly' }, ...(over.order ?? {}) } },
-    payment: { entity: { id: 'pay_1' } },
+    order: { entity: { id: 'order_1', amount: 4900, currency: 'INR', status: 'paid', amount_paid: 4900, notes: { user_id: 'u1', plan: 'monthly' }, ...(over.order ?? {}) } },
+    payment: { entity: { id: 'pay_1', order_id: 'order_1', status: 'captured', currency: 'INR', amount: 4900, amount_refunded: 0, ...(over.payment ?? {}) } },
   },
   ...(over.top ?? {}),
 });
@@ -88,6 +88,37 @@ describe('razorpay webhook', () => {
     state.failRpc = false;
     expect((await call(event())).status).toBe(200);
     expect(state.subs.size).toBe(1);
+  });
+
+  it.each([
+    { payment: { status: 'authorized' } },
+    { payment: { currency: 'USD' } },
+    { payment: { order_id: 'order_other' } },
+    { payment: { amount: 1 } },
+    { payment: { amount_refunded: 100 } },
+    { order: { status: 'created' } },
+    { order: { currency: 'USD' } },
+    { order: { amount: 1 } },
+  ])('rejects inconsistent payment data: %j', async (over) => {
+    const res = await call(event(over));
+    expect(res.status).toBe(200);
+    expect((await res.json()).status).toBe('rejected');
+    expect(state.payments.size).toBe(0);
+  });
+
+  it('rejects malformed signatures without throwing', async () => {
+    expect((await call(event(), 'é'.repeat(64))).status).toBe(400);
+    expect(state.payments.size).toBe(0);
+  });
+
+  it('rejects signed null JSON', async () => {
+    expect((await call('null')).status).toBe(400);
+  });
+
+  it('ignores inherited plan names', async () => {
+    const res = await call(event({ order: { notes: { user_id: 'u1', plan: 'constructor' } } }));
+    expect((await res.json()).ignored).toBe(true);
+    expect(state.payments.size).toBe(0);
   });
 
   it('refuses to run without a configured secret', async () => {

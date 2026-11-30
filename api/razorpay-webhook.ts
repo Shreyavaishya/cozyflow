@@ -13,16 +13,18 @@ export async function POST(request: Request): Promise<Response> {
   const secret = process.env.RAZORPAY_WEBHOOK_SECRET;
   if (!secret) return json({ error: 'Webhook is not configured' }, 500);
 
-  // The signature is computed over the exact raw body, so read it as text before parsing.
-  const raw = await request.text();
+  // The signature is computed over the exact raw body, so read its bytes before parsing.
+  try {
+  const raw = Buffer.from(await request.arrayBuffer());
   const signature = request.headers.get('x-razorpay-signature') ?? '';
   const expected = crypto.createHmac('sha256', secret).update(raw).digest('hex');
-  const valid = signature.length === expected.length && crypto.timingSafeEqual(Buffer.from(signature), Buffer.from(expected));
+  const valid = /^[a-f0-9]{64}$/.test(signature) && crypto.timingSafeEqual(Buffer.from(signature), Buffer.from(expected));
   if (!valid) return json({ error: 'Invalid signature' }, 400);
 
   let event: any;
-  try { event = JSON.parse(raw); } catch { return json({ error: 'Invalid JSON' }, 400); }
+  try { event = JSON.parse(raw.toString("utf8")); } catch { return json({ error: 'Invalid JSON' }, 400); }
 
+  if (!event || typeof event !== 'object' || Array.isArray(event)) return json({ error: 'Invalid event' }, 400);
   if (event.event !== 'order.paid') return json({ ok: true, ignored: true });
 
   const order = event.payload?.order?.entity;
@@ -31,7 +33,19 @@ export async function POST(request: Request): Promise<Response> {
   const plan = order?.notes?.plan as PlanId | undefined;
 
   // Not one of our orders (for example created elsewhere on the same Razorpay account): acknowledge and ignore.
-  if (!order?.id || !payment?.id || !userId || !plan || !PLAN_CONFIG[plan]) return json({ ok: true, ignored: true });
+  if (!order?.id || !payment?.id || typeof userId !== 'string' || !userId || typeof plan !== 'string' || !Object.prototype.hasOwnProperty.call(PLAN_CONFIG, plan)) return json({ ok: true, ignored: true });
+
+  const cfg = PLAN_CONFIG[plan];
+  if (typeof order.id !== 'string' || !/^order_[A-Za-z0-9]+$/.test(order.id)
+      || typeof payment.id !== 'string' || !/^pay_[A-Za-z0-9]+$/.test(payment.id)
+      || order.status !== 'paid' || order.currency !== 'INR'
+      || order.amount !== cfg.amount || order.amount_paid !== cfg.amount
+      || payment.order_id !== order.id || payment.status !== 'captured'
+      || payment.currency !== 'INR' || payment.amount !== cfg.amount
+      || payment.amount_refunded !== 0) {
+    console.error('[webhook] payment validation failed');
+    return json({ ok: true, status: 'rejected' });
+  }
 
   const result = await grantPro(admin(), { orderId: order.id, paymentId: payment.id, userId, plan, amountPaid: order.amount_paid });
 
@@ -39,4 +53,7 @@ export async function POST(request: Request): Promise<Response> {
   if (result.status === 'error') return json({ error: 'Activation failed, will retry' }, 500);
   if (result.status === 'rejected') console.error('[webhook] amount does not match plan', order.id);
   return json({ ok: true, status: result.status });
+  } catch {
+    return json({ error: 'Webhook processing failed, will retry' }, 500);
+  }
 }

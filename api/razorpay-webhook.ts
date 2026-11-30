@@ -10,6 +10,7 @@ const json = (body: unknown, status = 200) =>
  * a secret of your choice (same value as RAZORPAY_WEBHOOK_SECRET), and only the "order.paid" event.
  */
 export async function POST(request: Request): Promise<Response> {
+  if (process.env.PAYMENTS_ENABLED !== 'true') return json({ error: 'Payments temporarily unavailable' }, 503);
   const secret = process.env.RAZORPAY_WEBHOOK_SECRET;
   if (!secret) return json({ error: 'Webhook is not configured' }, 500);
 

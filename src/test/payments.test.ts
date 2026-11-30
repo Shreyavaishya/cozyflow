@@ -47,7 +47,7 @@ const body = (orderId = 'order_1', paymentId = 'pay_1', sig?: string) => ({
 const paidOrder = (plan: string, amount: number, user = 'u1') => ({ id: 'order_1', status: 'paid', currency: 'INR', amount, amount_paid: amount, notes: { user_id: user, plan } });
 const days = (iso: string) => Math.round((new Date(iso).getTime() - Date.now()) / 86400000);
 
-beforeEach(() => { state.payments.clear(); state.subs.clear(); state.user = { id: 'u1' }; state.failRpc = false; });
+beforeEach(() => { process.env.PAYMENTS_ENABLED = 'true'; state.payments.clear(); state.subs.clear(); state.user = { id: 'u1' }; state.failRpc = false; });
 
 describe('verify-payment', () => {
   it('grants 30 days for a paid monthly order', async () => {

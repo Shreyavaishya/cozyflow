@@ -8,6 +8,8 @@ import { PLANS, PRO_FEATURES, PlanId } from '@/lib/plans';
 import { useProStore } from '@/store/useProStore';
 import type { Session } from '@supabase/supabase-js';
 
+const paymentsEnabled = import.meta.env.VITE_PAYMENTS_ENABLED === 'true';
+
 const UpgradeDialog = ({ session }: { session: Session | null }) => {
   const { upgradeOpen, setUpgradeOpen, isPro, proUntil, lifetime, load } = useProStore();
   const [busy, setBusy] = useState<PlanId | null>(null);
@@ -65,7 +67,7 @@ const UpgradeDialog = ({ session }: { session: Session | null }) => {
   };
 
   const buy = async (plan: PlanId) => {
-    if (lock.current || receipt.current) return;
+    if (!paymentsEnabled || lock.current || receipt.current) return;
     setMsg('');
     if (!session) { setMsg('Sign in first (account icon in the header), then upgrade.'); return; }
     const id = session.user.id;
@@ -123,7 +125,7 @@ const UpgradeDialog = ({ session }: { session: Session | null }) => {
           <DialogTitle className="flex items-center gap-2"><Crown size={18} className="text-primary" /> Cozy Flow Pro</DialogTitle>
           <DialogDescription>
             {isPro
-              ? lifetime ? 'You have lifetime Pro. 💛' : `Pro active until ${new Date(proUntil!).toLocaleDateString()}. You can extend anytime.`
+              ? lifetime ? 'You have lifetime Pro. 💛' : `Pro active until ${new Date(proUntil!).toLocaleDateString()}. `
               : 'Unlock the full cozy experience.'}
           </DialogDescription>
         </DialogHeader>
@@ -135,14 +137,15 @@ const UpgradeDialog = ({ session }: { session: Session | null }) => {
           ))}
         </ul>
 
-        {!lifetime && !session && <p className="text-xs text-muted-foreground">Sign in using the account icon in the header before purchasing.</p>}
+        {!lifetime && !paymentsEnabled && <p role="status" className="rounded-xl bg-muted p-3 text-sm">Pro purchases are coming soon. You can keep using Cozy Flow for free.</p>}
+        {!lifetime && paymentsEnabled && !session && <p className="text-xs text-muted-foreground">Sign in using the account icon in the header before purchasing.</p>}
         {!lifetime && (
           <div className="grid gap-2">
             {(Object.keys(PLANS) as PlanId[]).map(id => (
               <button
                 key={id}
                 onClick={() => buy(id)}
-                disabled={!!busy || pending || !!receipt.current}
+                disabled={!paymentsEnabled || !!busy || pending || !!receipt.current}
                 className="flex items-center justify-between rounded-xl bg-muted/60 hover:bg-muted px-4 py-3 text-left disabled:opacity-60"
               >
                 <span>
@@ -156,7 +159,7 @@ const UpgradeDialog = ({ session }: { session: Session | null }) => {
             ))}
           </div>
         )}
-        {!lifetime && (
+        {!lifetime && paymentsEnabled && (
           <p className="text-[11px] text-muted-foreground">
             One-time payment, no auto-renewal. By paying you agree to the{' '}
             <a href="/terms" target="_blank" rel="noopener noreferrer" className="underline">Terms</a> and{' '}

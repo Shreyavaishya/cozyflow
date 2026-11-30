@@ -38,7 +38,7 @@ const event = (over: any = {}) => JSON.stringify({
 const call = (raw: string, sig = sign(raw)) =>
   POST(new Request('https://example.com/api/razorpay-webhook', { method: 'POST', body: raw, headers: { 'x-razorpay-signature': sig } }));
 
-beforeEach(() => { state.payments.clear(); state.subs.clear(); state.failRpc = false; process.env.RAZORPAY_WEBHOOK_SECRET = SECRET; });
+beforeEach(() => { process.env.PAYMENTS_ENABLED = 'true'; state.payments.clear(); state.subs.clear(); state.failRpc = false; process.env.RAZORPAY_WEBHOOK_SECRET = SECRET; });
 
 describe('razorpay webhook', () => {
   it('grants Pro for a paid order, even though the browser never verified it', async () => {

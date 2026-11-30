@@ -1,0 +1,15 @@
+.landing-nav {
+  background: #fffaf6;
+  border: 1px solid #d9c9bc;
+  box-shadow: 0 5px 22px rgba(65, 40, 25, .09);
+}
+.dark .landing-nav {
+  background: hsl(var(--glass));
+  border: 1px solid hsl(var(--glass-border));
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: none;
+}
+.landing-scene-detail { font-size: 12px; animation: landing-scene-float 5s ease-in-out infinite alternate; }
+@keyframes landing-scene-float { from { transform: translateY(-4px); opacity: .55; } to { transform: translateY(8px); opacity: .95; } }
+@media (prefers-reduced-motion: reduce) { .landing-scene-detail { animation: none; } }

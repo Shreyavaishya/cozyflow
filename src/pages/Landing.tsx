@@ -1,3 +1,4 @@
+import { useShallow } from "zustand/react/shallow";
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
@@ -75,7 +76,7 @@ const fade = {
 
 /* ---------- Navbar ---------- */
 const Navbar = () => {
-  const { theme, toggleTheme } = useStore();
+  const { theme, toggleTheme } = useStore(useShallow(s => ({ theme: s.theme, toggleTheme: s.toggleTheme })));
   const [open, setOpen] = useState(false);
 
   return (
@@ -258,7 +259,7 @@ const ColorShowcase = () => {
 
 /* ---------- Page ---------- */
 const Landing = () => {
-  const { theme } = useStore();
+  const { theme } = useStore(useShallow(s => ({ theme: s.theme })));
   const navigate = useNavigate();
 
   useEffect(() => {

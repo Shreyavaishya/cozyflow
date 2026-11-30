@@ -1,10 +1,11 @@
+import { useShallow } from "zustand/react/shallow";
 import { useState } from 'react';
 import { NotebookPen, ListPlus, Pencil, Trash2 } from 'lucide-react';
 import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { useStore } from '@/store/useStore';
 
 export default function BrainDump() {
-  const { notes, addNote, editNote, deleteNote, convertNote } = useStore();
+  const { notes, addNote, editNote, deleteNote, convertNote } = useStore(useShallow(s => ({ notes: s.notes, addNote: s.addNote, editNote: s.editNote, deleteNote: s.deleteNote, convertNote: s.convertNote })));
   const [draft, setDraft] = useState('');
   const [editing, setEditing] = useState<string | null>(null);
   const [open, setOpen] = useState(false);

@@ -43,14 +43,15 @@ export default defineConfig(({ mode }) => ({
       },
       workbox: {
         // Precache the app shell. Sounds (large, streamed in ranges) and the share image are deliberately left out.
-        globPatterns: ["**/*.{js,css,html,ico,png,svg,webmanifest}"],
+        globPatterns: ["**/*.{js,css,html,ico,png,svg,webmanifest}", "assets/inter-latin-wght-normal-*.woff2"],
         globIgnores: ["sounds/**", "og.png"],
         navigateFallback: "/index.html",
         navigateFallbackDenylist: [/^\/api\//], // payment and webhook routes must always hit the server
         cleanupOutdatedCaches: true,
         runtimeCaching: [
           {
-            // Font files are many and only loaded on demand: cache them as they are used.
+            // Default Latin Inter is precached for first offline use. Other font subsets
+            // remain available on demand and are cached when used.
             urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.endsWith(".woff2"),
             handler: "CacheFirst",
             options: { cacheName: "fonts", expiration: { maxEntries: 40, maxAgeSeconds: 60 * 60 * 24 * 365 } },

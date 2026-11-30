@@ -129,11 +129,37 @@ describe('update prompt', () => {
     expect(updateSW).not.toHaveBeenCalled();
   });
 
-  it('warns that reloading restarts a running timer', () => {
+  it('blocks updates during a running timer and enables them after pausing', () => {
+    const { updateSW, announceUpdate } = setupWorker();
     act(() => { useStore.setState({ isRunning: true }); });
-    render(<UpdateToast />);
-    act(() => __setUpdateReadyForTests(true));
-    expect(screen.getByText(/restarts your running timer/)).toBeTruthy();
-    act(() => { useStore.setState({ isRunning: false }); });
+    try {
+      render(<UpdateToast />);
+      announceUpdate();
+      const reload = screen.getByRole('button', { name: 'Reload' }) as HTMLButtonElement;
+      expect(reload.disabled).toBe(true);
+      fireEvent.click(reload);
+      expect(updateSW).not.toHaveBeenCalled();
+      act(() => { useStore.setState({ isRunning: false }); });
+      expect(reload.disabled).toBe(false);
+      fireEvent.click(reload);
+      expect(updateSW).toHaveBeenCalledWith(true);
+    } finally {
+      act(() => { useStore.setState({ isRunning: false }); });
+    }
+  });
+
+  it('blocks updates while an expired session awaits confirmation', () => {
+    const { updateSW, announceUpdate } = setupWorker();
+    act(() => { useStore.setState({ recoveryPending: true }); });
+    try {
+      render(<UpdateToast />);
+      announceUpdate();
+      const reload = screen.getByRole('button', { name: 'Reload' }) as HTMLButtonElement;
+      expect(reload.disabled).toBe(true);
+      fireEvent.click(reload);
+      expect(updateSW).not.toHaveBeenCalled();
+    } finally {
+      act(() => { useStore.setState({ recoveryPending: false }); });
+    }
   });
 });

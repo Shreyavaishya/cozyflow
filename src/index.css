@@ -357,3 +357,6 @@ html[data-palette="lavender"][data-accent] {
 .timer-open-face .timer-open-digits { font-family: inherit; font-size: clamp(3.5rem, 12vw, 6.5rem); font-weight: 300; line-height: 1.1; letter-spacing: -.055em; font-variant-numeric: tabular-nums; }
 .focus-space .timer-open-face { min-height: 0; padding-block: clamp(12px, 4dvh, 36px); }
 .focus-space .timer-open-face .timer-open-digits { font-size: clamp(3rem, 13dvh, 6.5rem); }
+
+/* Suspend decorative scene motion while the document is hidden. */
+.scene-bg[data-paused="true"], .scene-bg[data-paused="true"] .scene-bg, .scene-bg[data-paused="true"] .scene-particle { animation-play-state: paused !important; }

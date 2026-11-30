@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { useStore } from '@/store/useStore';
 import { useProStore } from '@/store/useProStore';
 import { getScene } from '@/lib/scenes';
@@ -6,6 +7,7 @@ import Particles from '@/components/Particles';
 
 /** The page backdrop: the original blobs, or one of the aesthetic scenes (Pro scenes fall back for free users). */
 const SceneBackground = () => {
+  const backdrop = useRef<HTMLDivElement>(null);
   const sceneId = useStore(s => s.settings.scene) ?? 'default';
   const theme = useStore(s => s.theme);
   const isPro = useProStore(s => s.isPro);
@@ -15,10 +17,18 @@ const SceneBackground = () => {
   // Only fall back once we know the user is not Pro; otherwise Pro users see a flash of the default.
   const scene = picked.pro && loaded && !isPro ? getScene('default') : picked;
 
+  useEffect(() => {
+    const update = () => { if (backdrop.current) backdrop.current.dataset.paused = String(document.hidden); };
+    update();
+    document.addEventListener('visibilitychange', update);
+    return () => document.removeEventListener('visibilitychange', update);
+  }, [scene.id]);
+
   if (scene.id === 'default') return <AnimatedBackground />;
 
   return (
     <div
+      ref={backdrop}
       className="fixed inset-0 -z-10 overflow-hidden pointer-events-none scene-bg"
       style={{
         background: theme === 'dark' ? scene.dark : scene.light,

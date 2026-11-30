@@ -1,10 +1,11 @@
+import { useShallow } from "zustand/react/shallow";
 import { useState } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Plus, Trash2, CheckCircle2, Circle, ListTodo, Target } from 'lucide-react';
 import { useStore } from '@/store/useStore';
 
 const TaskPanel = () => {
-  const { tasks, addTask, toggleTask, deleteTask, activeTaskId, setActiveTask } = useStore();
+  const { tasks, addTask, toggleTask, deleteTask, activeTaskId, setActiveTask } = useStore(useShallow(s => ({ tasks: s.tasks, addTask: s.addTask, toggleTask: s.toggleTask, deleteTask: s.deleteTask, activeTaskId: s.activeTaskId, setActiveTask: s.setActiveTask })));
   const reduced = useReducedMotion();
   const [input, setInput] = useState('');
 

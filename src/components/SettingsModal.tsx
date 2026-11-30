@@ -1,4 +1,5 @@
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { useShallow } from "zustand/react/shallow";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Switch } from '@/components/ui/switch';
 import { Lock, Check, Eye } from 'lucide-react';
 import { SCENES } from '@/lib/scenes';
@@ -42,7 +43,7 @@ const ACCENTS: { id: AccentId; color: string }[] = [
 ];
 
 const SettingsModal = ({ open, onOpenChange }: Props) => {
-  const { settings, updateSettings } = useStore();
+  const { settings, updateSettings } = useStore(useShallow(s => ({ settings: s.settings, updateSettings: s.updateSettings })));
   const { isPro, openUpgrade } = useProStore();
   const theme = useStore(s => s.theme);
 
@@ -65,6 +66,7 @@ const SettingsModal = ({ open, onOpenChange }: Props) => {
       <DialogContent className="glass-panel rounded-2xl max-w-lg max-h-[88dvh] w-[calc(100%-2rem)] overflow-y-auto settings-polish">
         <DialogHeader>
           <DialogTitle className="font-serif text-xl">Settings</DialogTitle>
+          <DialogDescription className="sr-only">Customize your timer, appearance, sounds and preferences.</DialogDescription>
         </DialogHeader>
         <div className="space-y-5 py-2">
           <section className="space-y-2">

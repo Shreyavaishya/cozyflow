@@ -1,3 +1,4 @@
+import { useShallow } from "zustand/react/shallow";
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Sun, Moon, Settings, Maximize, Minimize } from 'lucide-react';
@@ -26,7 +27,7 @@ import SceneToggle from '@/components/SceneToggle';
 import InstallButton from '@/components/InstallButton';
 
 const Index = () => {
-  const { theme, toggleTheme, focusModeActive, setFocusMode } = useStore();
+  const { theme, toggleTheme, focusModeActive, setFocusMode } = useStore(useShallow(s => ({ theme: s.theme, toggleTheme: s.toggleTheme, focusModeActive: s.focusModeActive, setFocusMode: s.setFocusMode })));
   const activeTask = useStore(s => s.tasks.find(t => t.id === s.activeTaskId));
   const [settingsOpen, setSettingsOpen] = useState(false);
   const cloud = useCloudSync();

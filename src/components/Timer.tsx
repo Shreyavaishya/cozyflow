@@ -1,3 +1,4 @@
+import { useShallow } from "zustand/react/shallow";
 import { useEffect, useCallback, useState } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Play, Pause, RotateCcw, SkipForward } from 'lucide-react';
@@ -19,10 +20,7 @@ const modeColors: Record<TimerMode, string> = {
 };
 
 const Timer = () => {
-  const {
-    mode, setMode, isRunning, timeLeft, setTimeLeft, sessionsCompleted,
-    resetTimer, settings, startTimer, pauseTimer, finishTimer, recoveryPending, sessionDuration,
-  } = useStore();
+  const { mode, setMode, isRunning, timeLeft, setTimeLeft, sessionsCompleted, resetTimer, settings, startTimer, pauseTimer, finishTimer, recoveryPending, sessionDuration, } = useStore(useShallow(s => ({ mode: s.mode, setMode: s.setMode, isRunning: s.isRunning, timeLeft: s.timeLeft, setTimeLeft: s.setTimeLeft, sessionsCompleted: s.sessionsCompleted, resetTimer: s.resetTimer, settings: s.settings, startTimer: s.startTimer, pauseTimer: s.pauseTimer, finishTimer: s.finishTimer, recoveryPending: s.recoveryPending, sessionDuration: s.sessionDuration })));
   const ring = settings.timerStyle !== 'open';
   const reduced = useReducedMotion();
   const [celebration, setCelebration] = useState('');

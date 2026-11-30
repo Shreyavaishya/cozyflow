@@ -31,12 +31,13 @@ describe('keep the first download small', () => {
   it('the date picker (pop-over and calendar) is not part of the first download', () => {
     expect(staticImport(read('components/CountdownPanel.tsx'), /DatePicker|ui\/popover|ui\/calendar/)).toBe(false);
     expect(staticImport(read('components/DatePicker.tsx'), /ui\/calendar/)).toBe(false);
+    expect(staticImport(read('components/SessionHistory.tsx'), /DatePicker/)).toBe(false);
   });
 
-  it('the charting library is only imported by the lazily loaded chart', () => {
-    const offenders = ['components/InsightsDialog.tsx', 'pages/Index.tsx', 'pages/Landing.tsx']
+  it('the focus chart does not import the heavy charting library', () => {
+    const offenders = ['components/InsightsDialog.tsx', 'pages/Index.tsx', 'pages/Landing.tsx', 'components/WeekChart.tsx']
       .filter(f => staticImport(read(f), /recharts/));
     expect(offenders).toEqual([]);
-    expect(staticImport(read('components/WeekChart.tsx'), /recharts/)).toBe(true);
+    expect(staticImport(read('components/InsightsDialog.tsx'), /WeekChart/)).toBe(false);
   });
 });

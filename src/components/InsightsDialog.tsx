@@ -12,7 +12,7 @@ import ShareCardPanel from '@/components/ShareCardPanel';
 import { fmtFocus } from '@/lib/format';
 
 const WEEKS = 16;
-const WeekChart = lazy(() => import('@/components/WeekChart')); // pulls in the charting library only when Insights is opened
+const WeekChart = lazy(() => import('@/components/WeekChart')); // loads the lightweight chart only when Insights is opened
 
 const InsightsDialog = () => {
   const history = useStore(s => s.stats.dailyHistory);

@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { History, Lock, ChevronRight, CheckCircle2, SkipForward } from 'lucide-react';
-import DatePicker from '@/components/DatePicker';
 import { useStore, toDateKey } from '@/store/useStore';
 import { useProStore } from '@/store/useProStore';
+
+const DatePicker = lazy(() => import('@/components/DatePicker'));
 
 export default function SessionHistory() {
   const history = useStore(s => s.focusHistory);
@@ -30,11 +31,11 @@ export default function SessionHistory() {
     {isPro ? <div className="space-y-2 text-sm"><div className="flex flex-wrap items-end gap-3">
       <div className="space-y-1">
         <span className="text-xs text-muted-foreground">From</span>
-        <DatePicker value={from} onChange={value => { setFrom(value); setLimit(10); }} placeholder="Start date" ariaLabel="Filter from date" />
+        <Suspense fallback={<span className="block rounded-xl bg-muted/50 px-2.5 py-2 text-xs">Start date</span>}><DatePicker value={from} onChange={value => { setFrom(value); setLimit(10); }} placeholder="Start date" ariaLabel="Filter from date" /></Suspense>
       </div>
       <div className="space-y-1">
         <span className="text-xs text-muted-foreground">To</span>
-        <DatePicker value={to} onChange={value => { setTo(value); setLimit(10); }} placeholder="End date" ariaLabel="Filter to date" />
+        <Suspense fallback={<span className="block rounded-xl bg-muted/50 px-2.5 py-2 text-xs">End date</span>}><DatePicker value={to} onChange={value => { setTo(value); setLimit(10); }} placeholder="End date" ariaLabel="Filter to date" /></Suspense>
       </div>
       {(from || to) && <button type="button" className="px-2 py-2 text-xs text-primary hover:underline" onClick={() => { setFrom(''); setTo(''); setLimit(10); }}>Clear filters</button>}
     </div><p>{hours[0].seconds>0 ? `Most focus time by session ending hour: ${String(hours[0].h).padStart(2,'0')}:00` : 'No completed sessions in this range.'}</p><button className="text-primary underline" onClick={exportCsv}>Export CSV</button></div> : <button type="button" className="flex w-full items-center gap-3 rounded-xl border border-primary/20 bg-primary/5 p-3 text-left hover:bg-primary/10 focus-visible:ring-2 focus-visible:ring-ring" onClick={openUpgrade}><Lock size={16} className="shrink-0 text-primary"/><span className="min-w-0 flex-1"><span className="block text-sm font-medium text-primary">Explore history with Pro</span><span className="block text-xs text-muted-foreground">Date filters, focus patterns and CSV export</span></span><ChevronRight size={16} className="shrink-0 text-primary"/></button>}

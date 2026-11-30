@@ -7,6 +7,9 @@ const UpdateToast = () => {
   const ready = useSyncExternalStore(subscribeUpdate, getUpdateReady, () => false);
   const timerRunning = useStore(s => s.isRunning);
 
+  const recoveryPending = useStore(s => s.recoveryPending);
+  const updateBlocked = timerRunning || recoveryPending;
+
   if (!ready) return null;
 
   return (
@@ -16,10 +19,13 @@ const UpdateToast = () => {
     >
       <div className="text-sm">
         <p className="font-medium">A new version is ready</p>
-        {timerRunning && <p className="text-xs text-muted-foreground">Reloading restarts your running timer.</p>}
+        {updateBlocked && <p className="text-xs text-muted-foreground">Finish or pause your timer and resolve any pending session before updating.</p>}
       </div>
       <div className="flex gap-2">
-        <button onClick={() => void applyUpdate()} className="rounded-xl bg-primary text-primary-foreground text-sm px-3 py-1.5">Reload</button>
+        <button disabled={updateBlocked} onClick={() => {
+          const { isRunning, recoveryPending } = useStore.getState();
+          if (!isRunning && !recoveryPending) void applyUpdate();
+        }} className="rounded-xl bg-primary text-primary-foreground text-sm px-3 py-1.5 disabled:opacity-50 disabled:cursor-not-allowed">Reload</button>
         <button onClick={dismissUpdate} className="rounded-xl bg-muted text-sm px-3 py-1.5">Later</button>
       </div>
     </div>
